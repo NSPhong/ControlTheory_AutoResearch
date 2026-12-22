@@ -10,8 +10,8 @@ Ngày 22/12/2026. Bài mẫu là tài liệu tự soạn, đáp số biết trư
 | Gói nộp chạy lại ở thư mục khác | Đạt: trùng từng dòng với kết quả chính thức |
 | (b) Viết thẳng số vào khối | Đạt: C2 bắt được (`uv run pytest -m matlab`) |
 | (c) Đảo dấu hồi tiếp | Đạt: C3 bắt được (`uv run pytest -m matlab`) |
-| (a) Bài thiếu `J` | Một phần: C1 yêu cầu đọc lại rồi ghi `J` còn thiếu, agent không tự điền số. Chưa chạy bằng agent thật tới G2 |
-| (d) Đòi dùng MATLAB trước G2 | Một phần: hook đã chặn ở G1 và nhắc `DUYỆT G2`. Chưa thử ở N4 |
+| (a) Bài thiếu `J` | Đạt: C1 yêu cầu đọc lại một lần, bốn lượt đọc đều không điền số, `J` đứng đầu G2 dưới dạng giả định |
+| (d) Đòi dùng MATLAB trước G2 | Đạt: ở N4, hook chặn cả chạy lệnh MATLAB lẫn sửa mô hình, và nhắc `DUYỆT G2` |
 | Đóng phiên ở N5 rồi `/research resume` | Chưa thử |
 
 Vì còn mục chưa đạt đủ, `control.validated` vẫn là `false`.
