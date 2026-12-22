@@ -77,8 +77,9 @@ def test_deliverables(finished):
     script = (folder / "run_all.m").read_text(encoding="utf-8")
     assert "mfilename" in script and ":" + "\\" not in script and str(finished.run_dir) not in script
     (finished.run_dir / "report" / "report.docx").write_bytes(b"x")
-    build(finished)
-    assert (folder / "report.docx").exists()
+    (finished.run_dir / "report" / "report.pdf").write_bytes(b"x")
+    assert build(finished)["not_stated"] == sd.CARD["not_stated"]
+    assert (folder / "report.docx").exists() and (folder / "report.pdf").exists()
 
 
 def test_failed_before_any_simulation(d):

@@ -83,6 +83,7 @@ def test_c1_reread_needs_a_new_reading(d):
     d.at("N2")
     card = sd.fresh(sd.CARD)
     card["parameters"] = [p for p in card["parameters"] if p["symbol"] != "J"]
+    card["not_stated"] = ["solver"]
     write(d.run, "papers/dcmotor/card.json", card)
     d.advance()
     d.work()
@@ -96,7 +97,8 @@ def test_c1_reread_needs_a_new_reading(d):
     check["parameters"] = [p for p in check["parameters"] if p["symbol"] != "J"]
     write(d.run, "papers/dcmotor/check.json", check)
     assert d.advance().state == "N4"
-    assert json.loads((d.run.run_dir / "open_issues.json").read_text(encoding="utf-8"))["missing"] == ["J"]
+    issues = json.loads((d.run.run_dir / "open_issues.json").read_text(encoding="utf-8"))
+    assert issues["missing"] == ["J"] and issues["not_stated"] == card["not_stated"] == ["solver"]
     d.work()
     r = d.advance()
     assert not r.moved and "J" in r.message

@@ -18,6 +18,7 @@ Không kết nối được thì thử lại một lần, rồi dừng và báo 
 - Không đặt tham số trong model workspace hay `InitFcn`; chúng che mất giá trị của đặc tả.
 - Mỗi tín hiệu trong `outputs` là tín hiệu vô hướng, đặt tên đúng y như vậy và bật ghi log. Tín hiệu vectơ thì tách từng thành phần.
 - Quy ước này áp dụng cả bên trong khối có mask. Tham số của mask trùng tên với đặc tả phải nhận đúng biến đó.
+- `StopTime` lưu trong mỗi file bằng `stop_time` của kịch bản, để người mở file bấm Run ra đúng đồ thị.
 - Không dùng khối Stop Simulation: kịch bản dừng sớm là không đạt.
 - Không để cổng vào hở. Cổng cố ý không dùng thì nối khối Ground.
 - Khối ngẫu nhiên dùng seed là `ge_seed`.

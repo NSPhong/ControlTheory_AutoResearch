@@ -45,8 +45,10 @@ def render_md(spec: dict, open_issues: dict | None = None, domain: dict | None =
         lines += _table(["Ký hiệu", "Giá trị", "Đơn vị", "Lý do"],
                         [[p["symbol"], p["value"], p["unit"], p["source"]["reason"]] for p in assumed])
     else:
-        lines += ["Không có giả định nào.", ""]
+        lines += ["Không có tham số nào phải giả định.", ""]
     issues = open_issues or {}
+    if silent := issues.get("not_stated"):
+        lines += ["## Bài báo không ghi", "", *(f"- {s}" for s in silent), ""]
     if unused := spec.get("unused_symbols"):
         lines += ["## Ký hiệu bài báo không nêu giá trị, mô hình không dùng", "",
                   *(f"- {u['symbol']}: {u['reason']}" for u in unused), ""]

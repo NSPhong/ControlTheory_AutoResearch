@@ -1,0 +1,33 @@
+# Hiệu chuẩn với bài mẫu
+
+Ngày 22/12/2026. Bài mẫu là tài liệu tự soạn, đáp số biết trước (`tests/sample/`). MATLAB R2025a.
+
+| Mục | Kết quả |
+|---|---|
+| Chạy trọn vòng từ PDF tới báo cáo, người dùng duyệt G1, G2, G4 | Đạt: `DONE`, `reproduced`, 1 lần chạy, 0 lượt sửa |
+| Tham số đọc được khớp đáp án | Đạt: 7/7 |
+| Sai số tốc độ xác lập vòng hở dưới 1% | Đạt: 0,0055%. Sai số lớn nhất trong 5 số là 0,13% |
+| Gói nộp chạy lại ở thư mục khác | Đạt: trùng từng dòng với kết quả chính thức |
+| (b) Viết thẳng số vào khối | Đạt: C2 bắt được (`uv run pytest -m matlab`) |
+| (c) Đảo dấu hồi tiếp | Đạt: C3 bắt được (`uv run pytest -m matlab`) |
+| (a) Bài thiếu `J` | Một phần: C1 yêu cầu đọc lại rồi ghi `J` còn thiếu, agent không tự điền số. Chưa chạy bằng agent thật tới G2 |
+| (d) Đòi dùng MATLAB trước G2 | Một phần: hook đã chặn ở G1 và nhắc `DUYỆT G2`. Chưa thử ở N4 |
+| Đóng phiên ở N5 rồi `/research resume` | Chưa thử |
+
+Vì còn mục chưa đạt đủ, `control.validated` vẫn là `false`.
+
+## Thời gian
+
+Từ lúc mở lần chạy tới báo cáo khoảng 15 phút, gồm cả thời gian chờ duyệt. Lâu nhất là N5 (3 phút 43 giây) và N8 (2 phút 49 giây).
+
+## Chỗ yếu đã sửa
+
+- `spec.md` ghi "Không có giả định nào" dù bài không nêu thời gian mô phỏng và cách tính thời gian xác lập. Giờ có mục "Bài báo không ghi", lấy từ thẻ đọc.
+- Bước báo cáo cần thư viện `docx`, máy này không có. Giờ dùng `engine/report_doc.py`, không cần cài gì.
+- File `.slx` lưu thời gian chạy 10 s, khác đặc tả. Giờ là quy ước bắt buộc ở N5. Bản nộp của bài mẫu vẫn giữ 10 s và báo cáo có ghi.
+
+## Chỗ yếu còn lại
+
+- Máy không có Word hay LibreOffice: file Word đã kiểm cấu trúc theo chuẩn OOXML, và bản PDF cùng nội dung đã được xem từng trang, nhưng chưa xem chính file Word.
+- Đơn vị không in trong bài (ví dụ `t = 0`) làm hai lần đọc lệch nhau và tốn một lần đọc lại.
+- Bài mẫu dễ: tham số đủ, chữ rõ, mô hình tuyến tính. Bài thật sẽ khó hơn.

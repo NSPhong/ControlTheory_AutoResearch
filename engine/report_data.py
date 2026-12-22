@@ -101,8 +101,9 @@ def _deliver(run: RunState, report: Path) -> None:
     write_json(folder / "run_spec.json", run_spec(read_json(run.run_dir / "spec.json")))
     shutil.copy2(GE_RUN_DIR / "ge_run.m", folder)
     (folder / "run_all.m").write_text(RUN_ALL, encoding="utf-8")
-    if (report / "report.docx").exists():
-        shutil.copy2(report / "report.docx", folder)
+    for name in ("report.docx", "report.pdf"):
+        if (report / name).exists():
+            shutil.copy2(report / name, folder)
 
 
 def build(run: RunState) -> dict:
@@ -114,7 +115,9 @@ def build(run: RunState) -> dict:
     issues = sorted(evaluation["issues"], key=lambda i: _SEVERITY.index(i["severity"]))
     parameters = [{**p, "source_text": source_text(p["source"])} for p in spec["parameters"]]
     report = run.run_dir / "report"
+    card = validate("card", run.run_dir / "papers" / spec["main_paper"] / "card.json")
     data = {
+        "not_stated": card["not_stated"],
         "topic": run.topic,
         "verdict": "Tái hiện được" if (run.outcome or "").startswith("reproduced") else "Không tái hiện được",
         "status_text": _status_text(run, sum(i["severity"] == "critical" for i in issues)),

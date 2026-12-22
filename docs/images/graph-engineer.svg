@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1060" viewBox="0 0 680 1060" role="img" font-family="Segoe UI, Arial, sans-serif">
+<title>Luồng Graph Engineer</title>
+<desc>Từ đề bài tới báo cáo, với bốn điểm người dùng duyệt G1 đến G4 và các đường quay lại.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#5E5E5E" stroke-width="1.5"/></marker></defs>
+<rect width="680" height="1060" fill="#FFFFFF"/>
+<rect x="230" y="40" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="61" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">N0 · Nhận đề bài</text>
+<text x="340.0" y="79" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">Chủ đề, PDF nếu có</text>
+<rect x="230" y="116" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="137" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">N1 · Tìm bài báo</text>
+<text x="340.0" y="155" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">MCP paper-search</text>
+<rect x="230" y="192" width="220" height="48" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="340.0" y="213" font-size="14" font-weight="600" fill="#3C3489" text-anchor="middle">G1 · Bạn duyệt bài báo</text>
+<text x="340.0" y="231" font-size="12" font-weight="400" fill="#534AB7" text-anchor="middle">Chọn bài để tái hiện</text>
+<rect x="230" y="268" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="289" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Chờ PDF</text>
+<text x="340.0" y="307" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">File trong inbox</text>
+<rect x="230" y="344" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="365" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">N2 · Đọc bài báo</text>
+<text x="340.0" y="383" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">Agent paper-reader</text>
+<rect x="230" y="420" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="441" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">N3 · Đọc đối chứng</text>
+<text x="340.0" y="459" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">Agent extraction-checker</text>
+<rect x="230" y="496" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="517" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">N4 · Lập đặc tả</text>
+<text x="340.0" y="535" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">Tham số, giả định, tiêu chí</text>
+<rect x="230" y="572" width="220" height="48" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="340.0" y="593" font-size="14" font-weight="600" fill="#3C3489" text-anchor="middle">G2 · Bạn duyệt đặc tả</text>
+<text x="340.0" y="611" font-size="12" font-weight="400" fill="#534AB7" text-anchor="middle">Khóa trước khi mô phỏng</text>
+<rect x="230" y="648" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="669" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">N5 · Dựng và kiểm chứng</text>
+<text x="340.0" y="687" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">Chưa đạt thì sửa, chạy lại</text>
+<rect x="510" y="648" width="130" height="48" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="575.0" y="669" font-size="14" font-weight="600" fill="#3C3489" text-anchor="middle">G3 · Bạn gỡ</text>
+<text x="575.0" y="687" font-size="12" font-weight="400" fill="#534AB7" text-anchor="middle">Khi hết lượt sửa</text>
+<rect x="230" y="724" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="745" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">N7 · Đánh giá độc lập</text>
+<text x="340.0" y="763" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">Agent result-evaluator</text>
+<rect x="230" y="800" width="220" height="48" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="340.0" y="821" font-size="14" font-weight="600" fill="#3C3489" text-anchor="middle">G4 · Bạn duyệt kết quả</text>
+<text x="340.0" y="839" font-size="12" font-weight="400" fill="#534AB7" text-anchor="middle">Duyệt, sửa hoặc dừng</text>
+<rect x="230" y="876" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="897" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">N8 · Đóng gói</text>
+<text x="340.0" y="915" font-size="12" font-weight="400" fill="#5E5E5E" text-anchor="middle">Báo cáo, mô hình</text>
+<rect x="230" y="952" width="220" height="48" rx="8" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="340.0" y="981" font-size="14" font-weight="600" fill="#2C2C2C" text-anchor="middle">Hoàn tất</text>
+<path d="M340 88 V114" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 164 V190" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 240 V266" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 316 V342" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 392 V418" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 468 V494" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 544 V570" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 620 V646" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 696 V722" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 772 V798" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 848 V874" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 924 V950" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M450 64 H480 V216 H452" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M450 662 H508" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M575 696 V748 H452" fill="none" stroke="#5E5E5E" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M230 216 H205 V140 H228" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M230 440 H205 V368 H228" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M230 454 H175 V228 H228" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M230 596 H205 V532 H228" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M230 672 H185 V520 H228" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M230 824 H165 V508 H228" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M450 596 H480 V368 H452" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M510 682 H452" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<path d="M575 648 V520 H452" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<rect x="100" y="1020" width="16" height="16" rx="4" fill="#EFEFEF" stroke="#5E5E5E"/>
+<text x="124" y="1032" font-size="12" font-weight="400" fill="#444444" text-anchor="start">Claude và engine làm</text>
+<rect x="280" y="1020" width="16" height="16" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="304" y="1032" font-size="12" font-weight="400" fill="#444444" text-anchor="start">Bạn duyệt</text>
+<path d="M400 1028 H438" fill="none" stroke="#5E5E5E" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<text x="448" y="1032" font-size="12" font-weight="400" fill="#444444" text-anchor="start">Quay lại sửa</text>
+</svg>

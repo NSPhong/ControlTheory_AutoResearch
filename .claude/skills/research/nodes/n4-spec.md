@@ -22,6 +22,7 @@
 | Bài không ghi | `assumption`, kèm lý do chọn giá trị đó và ảnh hưởng dự kiến |
 
 - Ký hiệu còn thiếu trong `open_issues.json` mà mô hình không cần: ghi vào `unused_symbols` kèm lý do.
+- Mục "Bài báo không ghi" trong `spec.md` lấy từ `not_stated` của thẻ đọc. Bạn chọn thế nào cho từng điểm thì nói rõ với người dùng ở G2.
 - Hai lần đọc lệch nhau: chọn giá trị có căn cứ hơn, ghi giá trị còn lại vào `alternatives`.
 - Hệ số trong công thức phụ thuộc đơn vị: đổi hết về SI, ghi `derived`.
 - **criteria:** ngưỡng là tỉ lệ: `scalar` 0.05, `curve` 0.10, `ordering` phải đúng. Muốn ngưỡng khác thì nói rõ lý do với người dùng ở G2. Giá trị đọc bằng mắt từ hình có `read_from_figure: true`. `expected` bằng 0 thì cần `abs_tolerance`. `expected` luôn là số của bài báo, không phải số bạn tự tính.

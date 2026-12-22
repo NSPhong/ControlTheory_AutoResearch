@@ -15,7 +15,12 @@ def test_assumptions_come_first():
 
 
 def test_no_assumption_is_stated():
-    assert "Không có giả định" in render_md(sd.SPEC)
+    assert "Không có tham số nào phải giả định" in render_md(sd.SPEC)
+
+
+def test_what_the_paper_leaves_out_comes_before_the_parameters():
+    md = render_md(sd.SPEC, {"missing": [], "conflicts": [], "not_stated": ["Thời gian mô phỏng"]})
+    assert md.index("- Thời gian mô phỏng") < md.index("## Tham số")
 
 
 def test_page_numbers_and_tolerances_shown():

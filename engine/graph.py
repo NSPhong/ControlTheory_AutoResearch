@@ -317,7 +317,7 @@ def _n3(run: RunState) -> str:
     result = check_c1(card, check, run.c1_reread_done)
     comments = {e["id"]: e["comment"] for e in check["equations"]}
     write_json(run.run_dir / "open_issues.json", {
-        "missing": result["missing"], "conflicts": result["conflicts"],
+        "not_stated": card["not_stated"], "missing": result["missing"], "conflicts": result["conflicts"],
         "bad_equations": [{"id": e["id"], "latex": e["latex"], "comment": comments.get(e["id"], "")}
                           for e in card["equations"] if e["id"] in result["bad_equations"]],
         "low_confidence": [p["symbol"] for p in card["parameters"] if p["confidence"] == "low"]})

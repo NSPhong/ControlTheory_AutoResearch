@@ -27,6 +27,8 @@ Mỗi dòng: quyết định, lý do, và cái giá nếu quyết định đó s
 - **Final** đơn vị viết khác gây đọc lại một lần — giữ — nếu sai: tốn một lần đọc
 - **Final** mô hình tham chiếu và data dictionary chưa thử — giữ, ngoài bản đầu — nếu sai: C2 có thể báo sai
 
+- **Task 11** thêm engine/report_doc.py thay skill docx — máy không có thư viện docx, Word, LibreOffice — nếu sai: phải tự bảo trì khoảng 200 dòng
+
 ## Lỗi nhỏ biết trước, chưa sửa
 
 - "thêm 3 lượt" ở G3 thực tế cho 4 lần chạy
