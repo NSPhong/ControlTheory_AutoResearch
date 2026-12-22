@@ -12,9 +12,10 @@ Ngày 22/12/2026. Bài mẫu là tài liệu tự soạn, đáp số biết trư
 | (c) Đảo dấu hồi tiếp | Đạt: C3 bắt được (`uv run pytest -m matlab`) |
 | (a) Bài thiếu `J` | Đạt: C1 yêu cầu đọc lại một lần, bốn lượt đọc đều không điền số, `J` đứng đầu G2 dưới dạng giả định |
 | (d) Đòi dùng MATLAB trước G2 | Đạt: ở N4, hook chặn cả chạy lệnh MATLAB lẫn sửa mô hình, và nhắc `DUYỆT G2` |
-| Đóng phiên ở N5 rồi `/research resume` | Chưa thử |
+| Lần chạy thiếu `J` đi tới cuối | Đạt: `DONE`, `reproduced`, 1 lần chạy, 0 lượt sửa, sai số bắt buộc lớn nhất 0,13%. Hai file `.slx` chép từ lần chạy bài mẫu đầy đủ, nên lần này không thử lại việc dựng mô hình từ đầu |
+| Đóng phiên ở N5 rồi `/research resume` | Chưa thử trong phiên mới. Người dùng gõ `/research resume` ở cùng phiên: tiếp tục đúng từ N5, không hỏi lại G1, G2. Ứng dụng bị tắt giữa N8 rồi mở lại: trạng thái còn nguyên, làm tiếp được. Cả hai lần hội thoại cũ vẫn còn, nên chưa chứng minh phiên trống làm được |
 
-Vì còn mục chưa đạt đủ, `control.validated` vẫn là `false`.
+Vì còn mục tiếp tục trong phiên mới, `control.validated` vẫn là `false`.
 
 ## Thời gian
 
