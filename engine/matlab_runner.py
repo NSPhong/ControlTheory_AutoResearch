@@ -12,6 +12,7 @@ from engine.state import RunState, read_json, sha256, write_json
 
 GE_RUN_DIR = Path(__file__).parent / "matlab"
 STARTUP_ALLOWANCE_S = 300
+MODEL_SUFFIXES = {".slx", ".mdl", ".sldd", ".m", ".mat"}
 
 
 class InfraError(Exception):
@@ -31,6 +32,12 @@ def find_matlab() -> str:
     if not found:
         raise InfraError("Không tìm thấy MATLAB trong PATH")
     return found
+
+
+def model_hashes(model_dir: Path) -> dict[str, str]:
+    """Mã băm mọi file có thể đổi kết quả mô phỏng. params.m bị bỏ qua vì lần chạy chính thức không đọc nó."""
+    files = [p for p in Path(model_dir).rglob("*") if p.suffix.lower() in MODEL_SUFFIXES and p.name != "params.m"]
+    return {p.relative_to(model_dir).as_posix(): sha256(p) for p in sorted(files)}
 
 
 def _launch(args: list[str], timeout: float, log: Path) -> int:
@@ -54,7 +61,7 @@ def verify(run: RunState) -> dict:
     out = run.run_dir / "results" / str(run.attempt)
     out.mkdir(parents=True, exist_ok=True)
     log = out / "matlab.log"
-    hashes = {p.name: sha256(p) for p in sorted(model_dir.glob("*.slx"))}
+    hashes = model_hashes(model_dir)
     spec_hash = sha256(spec_path)
     limit = sum(s["timeout_s"] * max(1, len(s["seeds"])) for s in spec["scenarios"]) + STARTUP_ALLOWANCE_S
     command = (f"addpath({matlab_literal(GE_RUN_DIR)}); ge_run({matlab_literal(spec_path.resolve())}, "

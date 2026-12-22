@@ -49,7 +49,10 @@ class RunState:
     attempt: int = 0
     outcome: str | None = None
     main_paper: str | None = None
+    pdfs: list[str] = field(default_factory=list)
+    presented_spec: str | None = None
     approved_spec: str | None = None
+    created: str = ""
     history: list[dict] = field(default_factory=list)
 
     def apply(self, event: str, note: str = "") -> None:
@@ -94,7 +97,7 @@ def new_run(root: Path, topic: str) -> RunState:
     runs, name, n = Path(root) / "runs", base, 2
     while (runs / name).exists():
         name, n = f"{base}_{n}", n + 1
-    run = RunState(run_dir=runs / name, topic=topic)
+    run = RunState(run_dir=runs / name, topic=topic, created=datetime.now().isoformat(timespec="seconds"))
     run.save()
     set_active(root, name)
     return run
