@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "matlab": {
+      "command": "${USERPROFILE}/.matlab/agentic-toolkits/bin/matlab-mcp-server.exe",
+      "args": [
+        "--matlab-session-mode=auto",
+        "--disable-telemetry=true",
+        "--log-folder=${USERPROFILE}/.matlab/mcp-logs",
+        "--extension-file=${USERPROFILE}/.matlab/agentic-toolkits/simulink/tools/tools.json"
+      ]
+    },
+    "paper-search": {
+      "command": "uvx",
+      "args": ["--with", "mcp<2", "paper-search-mcp==0.1.4"]
+    }
+  }
+}
