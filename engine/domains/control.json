@@ -1,0 +1,29 @@
+{
+  "name": "control",
+  "title": "Điều khiển, động cơ",
+  "validated": false,
+  "required_licenses": [
+    "Simulink",
+    "Control_Toolbox"
+  ],
+  "skill_groups": [
+    "model-based-design-core",
+    "simulink-simulation",
+    "control-systems"
+  ],
+  "model_forms": [
+    "equations",
+    "algorithm"
+  ],
+  "recommended_metrics": [
+    "final",
+    "overshoot_pct",
+    "settling_time_2pct",
+    "rise_time_10_90"
+  ],
+  "notes": [
+    "So đáp ứng theo thời gian, độ vọt lố, thời gian xác lập.",
+    "Bài thường không ghi dạng bộ PID (song song hay nối tiếp), bộ lọc đạo hàm và bão hòa. Bài không ghi thì là giả định.",
+    "Bộ điều khiển số: ghi chu kỳ lấy mẫu thành tham số."
+  ]
+}

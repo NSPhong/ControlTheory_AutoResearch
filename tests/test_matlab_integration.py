@@ -1,11 +1,14 @@
 """Cần MATLAB thật: uv run pytest -m matlab"""
+import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
 import sample_data as sd
+from engine.compare import compare_run
 from engine.matlab_runner import matlab_literal, verify
+from engine.report_data import build
 from helpers import ROOT, make_run, write
 
 pytestmark = pytest.mark.matlab
@@ -64,3 +67,24 @@ def test_open_port_caught_by_c2(results):
 
 def test_timeout_reported(results):
     assert "quá thời gian" in str(results["slow"]["c2"]["errors"])
+
+
+def test_deliverables_run_elsewhere(tmp_path):
+    """Gói nộp chép sang máy khác, đường dẫn có dấu cách, vẫn chạy lại ra đúng số."""
+    run = prepare(tmp_path, "good")
+    batch = [f"addpath({matlab_literal(ROOT / 'tests' / 'matlab')})",
+             f"make_dc_motor({matlab_literal(run.run_dir / 'model')}, 'good')"]
+    subprocess.run(["matlab", "-batch", "; ".join(batch)], check=True, timeout=120, capture_output=True,
+                   stdin=subprocess.DEVNULL)
+    first = verify(run)
+    for name, data in (("brief", sd.BRIEF), ("candidates", sd.CANDIDATES), ("evaluation", sd.EVALUATION),
+                       ("open_issues", {"missing": [], "conflicts": [], "bad_equations": []})):
+        write(run, f"{name}.json", data)
+    run.main_paper, run.outcome = "dcmotor", "reproduced"
+    assert len(build(run)["figures"]) == 2
+    away = tmp_path / "may khac"
+    shutil.copytree(run.run_dir / "deliverables", away)
+    subprocess.run(["matlab", "-batch", f"run({matlab_literal(away / 'run_all.m')})"], check=True, timeout=120,
+                   capture_output=True, stdin=subprocess.DEVNULL)
+    again = compare_run(sd.SPEC, away / "results_rerun")
+    assert [c["actual"] for c in again["criteria"]] == [c["actual"] for c in first["c3"]["criteria"]]

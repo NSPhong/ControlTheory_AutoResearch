@@ -1,20 +1,38 @@
+import contextlib
+import io
 import os
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest import mock
 
 import pytest
 
 from driver import FAIL, Driver
-from engine import state
+from engine import graph, state
 from helpers import ROOT, make_run
 
 
 def cli(root, *args):
-    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(root), "PYTHONIOENCODING": "gbk"}
-    r = subprocess.run([sys.executable, "-m", "engine.graph", *args], cwd=ROOT, env=env,
+    """Gọi main() ngay trong tiến trình test; nhanh hơn mở Python mới cho mỗi lệnh."""
+    out, err = (io.TextIOWrapper(io.BytesIO(), encoding="gbk") for _ in range(2))
+    with (mock.patch.dict(os.environ, CLAUDE_PROJECT_DIR=str(root)),
+          contextlib.redirect_stdout(out), contextlib.redirect_stderr(err)):
+        try:
+            code = graph.main(list(args))
+        except SystemExit as stop:
+            code = stop.code
+    for stream in (out, err):
+        stream.flush()
+    return SimpleNamespace(returncode=code, stdout=out.buffer.getvalue().decode("utf-8"),
+                           stderr=err.buffer.getvalue().decode("utf-8"))
+
+
+def test_real_process(tmp_path):
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(tmp_path), "PYTHONIOENCODING": "gbk"}
+    r = subprocess.run([sys.executable, "-m", "engine.graph", "status"], cwd=ROOT, env=env,
                        capture_output=True, timeout=30, stdin=subprocess.DEVNULL)
-    r.stdout, r.stderr = r.stdout.decode("utf-8"), r.stderr.decode("utf-8")
-    return r
+    assert r.returncode == 0 and "Chưa có lần chạy nào" in r.stdout.decode("utf-8")
 
 
 def test_status_without_run(tmp_path):

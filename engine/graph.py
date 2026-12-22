@@ -1,6 +1,6 @@
 """Điều khiển graph: kiểm tra đầu ra của từng bước rồi mới cho đi tiếp.
 
-Dùng: uv run python -m engine.graph {start,status,advance,resume,revise-spec,mermaid,stats,abandon}
+Dùng: uv run python -m engine.graph {start,status,advance,resume,revise-spec,mermaid,stats,abandon,report-data}
 """
 
 import argparse
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from engine import approvals, matlab_runner, specdoc, state, transitions
+from engine import approvals, matlab_runner, pdf, specdoc, state, transitions
 from engine.checks import check_c1, check_spec, make_check_request
 from engine.schemas import MAX_READ, SchemaError, validate
 from engine.state import RunState, read_json, sha256, write_json
@@ -180,12 +180,12 @@ def _n0(run: RunState) -> str:
     if len(pdfs) > 10:
         raise Blocked("Tối đa 10 bài; hãy nhờ người dùng chọn bớt")
     taken, papers = set(), []
-    for i, pdf in enumerate(pdfs):
-        pid = _paper_id(pdf, taken)
+    for i, given in enumerate(pdfs):
+        pid = _paper_id(given, taken)
         folder = run.run_dir / "papers" / pid
         folder.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(pdf, folder / "paper.pdf")
-        papers.append({"id": pid, "title": pdf.stem, "authors": [], "year": None, "doi_or_url": f"file: {pdf.name}",
+        shutil.copy2(given, folder / "paper.pdf")
+        papers.append({"id": pid, "title": given.stem, "authors": [], "year": None, "doi_or_url": f"file: {given.name}",
                        "reason": "Người dùng cung cấp", "fulltext": True, "read": i < MAX_READ})
     write_json(run.run_dir / "candidates.json", {"main": papers[0]["id"], "papers": papers})
     _move(run, "have_pdf")
@@ -253,6 +253,8 @@ def _wait_pdf(run: RunState) -> str:
             shutil.move(inbox, target)
     if problems:
         raise Blocked("\n".join(problems) + ", hoặc người dùng gõ ĐỔI BÀI")
+    for paper in (run.run_dir / "papers").glob("*/paper.pdf"):
+        pdf.split(paper)
     _move(run, "pdf_ready")
     return "\n".join(["Đã có PDF bài chính.", *(f"Bài phụ bỏ qua: {n}" for n in notes)])
 
@@ -476,7 +478,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--pdf", action="append", default=[])
     sub.add_parser("resume").add_argument("run")
     sub.add_parser("revise-spec").add_argument("--reason", required=True)
-    for name in ("status", "advance", "mermaid", "stats", "abandon"):
+    for name in ("status", "advance", "mermaid", "stats", "abandon", "report-data"):
         sub.add_parser(name)
     args = parser.parse_args(argv)
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[1])
@@ -501,6 +503,15 @@ def main(argv: list[str] | None = None) -> int:
         match args.command:
             case "status":
                 print(status(run))
+            case "report-data":
+                if run.state != "N8":
+                    raise Blocked(f"Chỉ tạo dữ liệu báo cáo ở N8; graph đang ở {run.state}")
+                from engine import report_data
+                try:
+                    data = report_data.build(run)
+                except (report_data.StaleResults, SchemaError) as problem:
+                    raise Blocked(str(problem)) from None
+                print(f"{data['verdict']}. Đã ghi report/report_data.json, {len(data['figures'])} hình và deliverables/.")
             case "abandon":
                 state.set_active(root, None)
                 print(f"Đã đóng {run.run_dir.name} ở {run.state}; dữ liệu còn nguyên, mở lại bằng resume.")
