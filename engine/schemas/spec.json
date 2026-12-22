@@ -1,0 +1,515 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "spec",
+ "type": "object",
+ "properties": {
+  "domain": {
+   "enum": [
+    "control",
+    "power",
+    "robotics",
+    "signal_ai"
+   ]
+  },
+  "main_paper": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+  },
+  "targets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+     },
+     "description": {
+      "type": "string",
+      "minLength": 1
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "id",
+     "description",
+     "page"
+    ]
+   },
+   "minItems": 1
+  },
+  "model_forms": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "equations",
+     "network",
+     "algorithm"
+    ]
+   },
+   "minItems": 1
+  },
+  "equations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+     },
+     "latex": {
+      "type": "string",
+      "minLength": 1
+     },
+     "meaning": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "latex",
+     "meaning"
+    ]
+   }
+  },
+  "parameters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "symbol": {
+      "type": "string",
+      "minLength": 1
+     },
+     "matlab_name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          }
+         ]
+        },
+        "minItems": 1
+       }
+      ]
+     },
+     "unit": {
+      "type": "string"
+     },
+     "alternatives": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "array",
+         "items": {
+          "anyOf": [
+           {
+            "type": "number"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "number"
+            }
+           }
+          ]
+         },
+         "minItems": 1
+        }
+       ]
+      }
+     },
+     "source": {
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "const": "paper"
+         },
+         "paper_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+         },
+         "page": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "type",
+         "paper_id",
+         "page"
+        ]
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "const": "derived"
+         },
+         "formula": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "type",
+         "formula"
+        ]
+       },
+       {
+        "type": "object",
+        "properties": {
+         "type": {
+          "const": "assumption"
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "type",
+         "reason"
+        ]
+       }
+      ]
+     }
+    },
+    "required": [
+     "symbol",
+     "matlab_name",
+     "value",
+     "unit",
+     "alternatives",
+     "source"
+    ]
+   }
+  },
+  "scenarios": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+     },
+     "model": {
+      "type": "string",
+      "minLength": 1
+     },
+     "stop_time": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "timeout_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "overrides": {
+      "type": "object",
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "array",
+         "items": {
+          "anyOf": [
+           {
+            "type": "number"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "number"
+            }
+           }
+          ]
+         },
+         "minItems": 1
+        }
+       ]
+      }
+     },
+     "outputs": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 1
+     },
+     "seeds": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "required": [
+     "id",
+     "model",
+     "stop_time",
+     "timeout_s",
+     "overrides",
+     "outputs",
+     "seeds"
+    ]
+   },
+   "minItems": 1
+  },
+  "criteria": {
+   "type": "array",
+   "items": {
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+       },
+       "target": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+       },
+       "required": {
+        "type": "boolean"
+       },
+       "read_from_figure": {
+        "type": "boolean"
+       },
+       "type": {
+        "const": "scalar"
+       },
+       "scenario": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+       },
+       "signal": {
+        "type": "string",
+        "minLength": 1
+       },
+       "metric": {
+        "enum": [
+         "final",
+         "steady_mean",
+         "overshoot_pct",
+         "settling_time_2pct",
+         "rise_time_10_90",
+         "mean",
+         "rms",
+         "min",
+         "max",
+         "ripple_pp",
+         "thd_pct"
+        ]
+       },
+       "expected": {
+        "type": "number"
+       },
+       "tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "abs_tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       }
+      },
+      "required": [
+       "id",
+       "target",
+       "required",
+       "read_from_figure",
+       "type",
+       "scenario",
+       "signal",
+       "metric",
+       "expected",
+       "tolerance"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+       },
+       "target": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+       },
+       "required": {
+        "type": "boolean"
+       },
+       "read_from_figure": {
+        "type": "boolean"
+       },
+       "type": {
+        "const": "curve"
+       },
+       "scenario": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+       },
+       "signal": {
+        "type": "string",
+        "minLength": 1
+       },
+       "points": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "minItems": 2
+       },
+       "tolerance": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       }
+      },
+      "required": [
+       "id",
+       "target",
+       "required",
+       "read_from_figure",
+       "type",
+       "scenario",
+       "signal",
+       "points",
+       "tolerance"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+       },
+       "target": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+       },
+       "required": {
+        "type": "boolean"
+       },
+       "read_from_figure": {
+        "type": "boolean"
+       },
+       "type": {
+        "const": "ordering"
+       },
+       "metric": {
+        "enum": [
+         "final",
+         "steady_mean",
+         "overshoot_pct",
+         "settling_time_2pct",
+         "rise_time_10_90",
+         "mean",
+         "rms",
+         "min",
+         "max",
+         "ripple_pp",
+         "thd_pct"
+        ]
+       },
+       "lower": {
+        "type": "object",
+        "properties": {
+         "scenario": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+         },
+         "signal": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "scenario",
+         "signal"
+        ]
+       },
+       "higher": {
+        "type": "object",
+        "properties": {
+         "scenario": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+         },
+         "signal": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "scenario",
+         "signal"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "target",
+       "required",
+       "read_from_figure",
+       "type",
+       "metric",
+       "lower",
+       "higher"
+      ]
+     }
+    ]
+   },
+   "minItems": 1
+  }
+ },
+ "required": [
+  "domain",
+  "main_paper",
+  "targets",
+  "model_forms",
+  "equations",
+  "parameters",
+  "scenarios",
+  "criteria"
+ ]
+}

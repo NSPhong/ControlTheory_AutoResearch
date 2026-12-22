@@ -1,0 +1,47 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "brief",
+ "type": "object",
+ "properties": {
+  "topic": {
+   "type": "string",
+   "minLength": 1
+  },
+  "advisor_requirements": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "deliverables": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "domain": {
+   "enum": [
+    "control",
+    "power",
+    "robotics",
+    "signal_ai"
+   ]
+  },
+  "provided_pdfs": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ },
+ "required": [
+  "topic",
+  "advisor_requirements",
+  "deliverables",
+  "domain",
+  "provided_pdfs"
+ ]
+}
