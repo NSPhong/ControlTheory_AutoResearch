@@ -27,9 +27,6 @@ for i = 1:numel(models)
     mdl = models{i};
     try
         load_system(fullfile(modelDir, [mdl '.slx']));
-        for s = asRow(scenarios)
-            if strcmp(s{1}.model, mdl), assignOverrides(s{1}); end
-        end
         ws = get_param(mdl, 'ModelWorkspace');
         shadow = names(cellfun(@(n) ws.hasVariable(n), names));
         report.shadowed_params = [report.shadowed_params, asRow(shadow)];
@@ -162,15 +159,6 @@ for i = 1:numel(blocks)
         if any(~ismember(numbers, [0 1]))
             list{end+1} = sprintf('%s/%s=%s', strrep(blocks{i}, newline, ' '), fields{f}, text); %#ok<AGROW>
         end
-    end
-end
-end
-
-function assignOverrides(sc)
-over = fieldnames(sc.overrides);
-for i = 1:numel(over)
-    if ~evalin('base', sprintf('exist(''%s'', ''var'')', over{i}))
-        assignin('base', over{i}, rowIfVector(sc.overrides.(over{i})));
     end
 end
 end
