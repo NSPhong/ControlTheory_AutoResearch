@@ -40,5 +40,10 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "deny": [
+      "mcp__paper-search__download_scihub"
+    ]
   }
 }

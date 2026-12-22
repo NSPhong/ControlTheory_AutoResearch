@@ -17,13 +17,15 @@
 
 | Tình huống | `source` |
 |---|---|
-| Có trong bài | `paper`, kèm mã bài và trang |
+| Có trong bài | `paper`, kèm mã bài và trang. Ký hiệu, giá trị, đơn vị, trang phải đúng y như trong `card.json` (hoặc `check.json`); `advance` so từng cái |
 | Tính ra được, kể cả đổi đơn vị | `derived`, kèm phép tính |
 | Bài không ghi | `assumption`, kèm lý do chọn giá trị đó và ảnh hưởng dự kiến |
 
+- Ký hiệu còn thiếu trong `open_issues.json` mà mô hình không cần: ghi vào `unused_symbols` kèm lý do.
 - Hai lần đọc lệch nhau: chọn giá trị có căn cứ hơn, ghi giá trị còn lại vào `alternatives`.
 - Hệ số trong công thức phụ thuộc đơn vị: đổi hết về SI, ghi `derived`.
-- **criteria:** `scalar` 5%, `curve` 10%, `ordering` phải đúng. Muốn ngưỡng khác thì nói rõ lý do với người dùng ở G2. Giá trị đọc bằng mắt từ hình có `read_from_figure: true`. `expected` bằng 0 thì cần `abs_tolerance`. `expected` luôn là số của bài báo, không phải số bạn tự tính.
-- Tên MATLAB: chữ cái, số, gạch dưới, bắt đầu bằng chữ cái, không trùng từ khóa.
+- **criteria:** ngưỡng là tỉ lệ: `scalar` 0.05, `curve` 0.10, `ordering` phải đúng. Muốn ngưỡng khác thì nói rõ lý do với người dùng ở G2. Giá trị đọc bằng mắt từ hình có `read_from_figure: true`. `expected` bằng 0 thì cần `abs_tolerance`. `expected` luôn là số của bài báo, không phải số bạn tự tính.
+- `settling_time_2pct` và `rise_time_10_90` tính từ t = 0, mức 0% là giá trị tại t = 0. Đặt bước nhảy ở t = 0; nếu bài đặt muộn hơn thì cộng thời điểm đó vào `expected` và ghi rõ.
+- Tên MATLAB và tên tín hiệu: chữ cái, số, gạch dưới, bắt đầu bằng chữ cái, không trùng từ khóa.
 
 Trước khi `advance`, kiểm tra thứ nguyên của từng công thức và ước lượng nhanh một kết quả bằng tay. Bài báo có lỗi in thì nêu ra ở G2, không lặng lẽ sửa.

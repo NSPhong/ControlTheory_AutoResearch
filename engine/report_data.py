@@ -6,7 +6,7 @@ from pathlib import Path
 from engine.compare import SignalProblem, load_signal, signal_files
 from engine.matlab_runner import GE_RUN_DIR, model_hashes
 from engine.schemas import validate
-from engine.specdoc import source_text
+from engine.specdoc import run_spec, source_text
 from engine.state import RunState, read_json, sha256, write_json
 
 _SEVERITY = ["critical", "major", "minor"]
@@ -17,7 +17,7 @@ here = fileparts(mfilename('fullpath'));
 addpath(here);
 out = fullfile(here, 'results_rerun');
 if ~isfolder(out), mkdir(out); end
-ge_run(fullfile(here, 'spec.json'), here, out);
+ge_run(fullfile(here, 'run_spec.json'), here, out);
 disp(['Xong. Kết quả nằm trong ' out]);
 """
 
@@ -82,7 +82,7 @@ def _figures(run: RunState, spec: dict, report: Path) -> list[dict]:
     figures = []
     for fid, scenario, signal, points, caption in wanted:
         try:
-            runs = [load_signal(p, signal) for p in signal_files(spec, results, scenario)]
+            runs = [load_signal(p, signal) for p in signal_files(spec, results, scenario, signal)]
         except SignalProblem:
             continue
         _plot(report / "figures" / f"{fid}.png", runs, signal, points)
@@ -98,6 +98,7 @@ def _deliver(run: RunState, report: Path) -> None:
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(model / name, folder / name)
     shutil.copy2(run.run_dir / "spec.json", folder)
+    write_json(folder / "run_spec.json", run_spec(read_json(run.run_dir / "spec.json")))
     shutil.copy2(GE_RUN_DIR / "ge_run.m", folder)
     (folder / "run_all.m").write_text(RUN_ALL, encoding="utf-8")
     if (report / "report.docx").exists():

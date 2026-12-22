@@ -124,7 +124,7 @@ def test_reject_g2_and_reread(d):
 def test_g2_refuses_spec_the_user_has_not_seen(d):
     d.at("G2")
     spec = sd.fresh(sd.SPEC)
-    spec["parameters"][0]["value"] = 0.77
+    spec["parameters"][0].update(value=0.77, source={"type": "assumption", "reason": "x"})
     write(d.run, "spec.json", spec)
     r = d.say("DUYỆT G2")
     assert not r.moved and "spec.md" in r.message
@@ -182,7 +182,7 @@ def test_missing_model(d):
 def test_spec_edit_returns_to_g2(d, where):
     d.at(where)
     spec = sd.fresh(sd.SPEC)
-    spec["parameters"][0]["value"] = 0.02
+    spec["parameters"][0].update(value=0.02, source={"type": "assumption", "reason": "x"})
     write(d.run, "spec.json", spec)
     r = d.advance()
     assert r.state == "G2" and "0.02" in (d.run.run_dir / "spec.md").read_text(encoding="utf-8")
@@ -217,3 +217,70 @@ def test_pass_message_reports_criteria(d):
     d.at("N5").work()
     assert "đạt" in d.advance().message.lower()
     assert PASS["passed"]
+
+
+@pytest.mark.parametrize("where", ["N7", "G4", "N8"])
+def test_model_edit_after_verification_returns_to_n5(d, where):
+    d.at(where).change_model()
+    assert d.advance().state == "N5" and d.run.outcome is None
+    calls = d.verify_calls
+    d.advance()
+    assert d.verify_calls == calls + 1 and d.state == "N7"
+
+
+def test_passing_result_is_reused_when_nothing_changed(d):
+    d.at("G4").say("TỪ CHỐI G4: viết thêm hạn chế")
+    d.at("N5")
+    calls = d.verify_calls
+    r = d.advance()
+    assert r.state == "N7" and d.verify_calls == calls and d.run.outcome == "reproduced"
+
+
+def test_old_decision_is_void_after_the_state_changes(d):
+    from engine import approvals
+    d.at("G3", verify=[FAIL] * 4)
+    approvals.record(d.run, approvals.parse("G3 DỪNG"))
+    spec = sd.fresh(sd.SPEC)
+    spec["scenarios"][0]["stop_time"] = 11
+    write(d.run, "spec.json", spec)
+    assert d.advance().state == "G2"
+    d.say("DUYỆT G2")
+    d.queue = [FAIL] * 4
+    while d.run.state == "N5":
+        d.work().advance()
+    assert d.run.state == "G3" and not d.advance().moved
+
+
+def test_doubtful_equation_and_low_confidence_reach_the_user(d):
+    d.at("N2")
+    card, check = sd.fresh(sd.CARD), sd.fresh(sd.CHECK)
+    card["parameters"][3]["confidence"] = "low"
+    check["equations"][1].update(latex_correct=False, comment="dấu phải là cộng")
+    for _ in range(2):
+        write(d.run, "papers/dcmotor/card.json", card)
+        d.advance()
+        write(d.run, "papers/dcmotor/check.json", check)
+        d.advance()
+    d.at("G2")
+    md = (d.run.run_dir / "spec.md").read_text(encoding="utf-8")
+    assert "dấu phải là cộng" in md and "- R" in md
+
+
+def test_invented_value_is_stopped_at_n4(d):
+    d.at("N4")
+    spec = sd.fresh(sd.SPEC)
+    spec["parameters"][0]["value"] = 0.02
+    write(d.run, "spec.json", spec)
+    r = d.advance()
+    assert not r.moved and "J" in r.message
+
+
+def test_locked_pdf_is_explained(d, monkeypatch):
+    from engine import pdf
+    d.at("WAIT_PDF").work()
+
+    def locked(_):
+        raise pdf.SplitError("có khóa")
+    monkeypatch.setattr(pdf, "split", locked)
+    r = d.advance()
+    assert not r.moved and "có khóa" in r.message

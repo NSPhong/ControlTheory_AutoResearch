@@ -15,3 +15,7 @@ if command:
     run = state.active_run(Path(os.environ["CLAUDE_PROJECT_DIR"]))
     if run:
         sys.stdout.buffer.write(approvals.record(run, command).encode("utf-8"))
+elif "\n" in prompt.strip() and approvals.parse(prompt.strip().splitlines()[0]):
+    if state.active_run(Path(os.environ["CLAUDE_PROJECT_DIR"])):
+        sys.stdout.buffer.write("Chưa ghi: lệnh duyệt phải nằm trọn trên một dòng và là toàn bộ tin nhắn. "
+                                "Hãy nhờ người dùng gõ lại.".encode("utf-8"))

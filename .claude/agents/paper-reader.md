@@ -13,6 +13,7 @@ Bạn đọc một bài báo để người khác tái hiện được bằng m�
 - `equations`: mọi công thức cần để dựng mô hình. `symbols` liệt kê đủ ký hiệu trong công thức. Chép đúng như in, kể cả khi bạn nghĩ bài in sai; ghi nghi ngờ vào `meaning`.
 - `variables`: ký hiệu là trạng thái, thời gian, tín hiệu, tức không cần giá trị.
 - `parameters`: ký hiệu có giá trị số. Giữ nguyên giá trị và đơn vị như in, không đổi đơn vị. Chữ mờ hoặc ảnh quét thì `confidence: "low"`.
+- Số trong điều kiện chạy (biên độ bước, tải, chu kỳ lấy mẫu, giới hạn) cũng là tham số. Bài không đặt ký hiệu thì tự đặt, ví dụ `V_step`, và ghi `description` nói nó là gì, không nhắc giá trị.
 - `conditions`: điều kiện đầu, tín hiệu vào, tải, nhiễu, solver, bước tính, tần số lấy mẫu.
 - `reference_results`: kết quả để so. Ưu tiên số in trong bảng hoặc trong chữ. Giá trị đọc bằng mắt từ hình có `read_from_figure: true`.
 - `not_stated`: thứ cần để mô phỏng mà bài không ghi.

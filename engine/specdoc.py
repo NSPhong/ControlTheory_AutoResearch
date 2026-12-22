@@ -27,7 +27,8 @@ def _criterion(c: dict) -> list:
             limit = f"±{c['abs_tolerance']:g}" if near_zero else f"{c['tolerance'] * 100:g}%"
             return [c["id"], f"{c['metric']} của {c['signal']} ({c['scenario']})", c["expected"], limit, required]
         case "curve":
-            return [c["id"], f"đường cong {c['signal']} ({c['scenario']})", f"{len(c['points'])} điểm",
+            points = "; ".join(f"({t:g}, {y:g})" for t, y in c["points"])
+            return [c["id"], f"đường cong {c['signal']} ({c['scenario']})", f"các điểm (t, y): {points}",
                     f"NRMSE {c['tolerance'] * 100:g}%", required]
     low, high = c["lower"], c["higher"]
     return [c["id"], f"{c['metric']}: {low['scenario']}/{low['signal']} < {high['scenario']}/{high['signal']}",
@@ -45,7 +46,16 @@ def render_md(spec: dict, open_issues: dict | None = None, domain: dict | None =
                         [[p["symbol"], p["value"], p["unit"], p["source"]["reason"]] for p in assumed])
     else:
         lines += ["Không có giả định nào.", ""]
-    if conflicts := (open_issues or {}).get("conflicts"):
+    issues = open_issues or {}
+    if unused := spec.get("unused_symbols"):
+        lines += ["## Ký hiệu bài báo không nêu giá trị, mô hình không dùng", "",
+                  *(f"- {u['symbol']}: {u['reason']}" for u in unused), ""]
+    if doubtful := issues.get("bad_equations"):
+        lines += ["## Công thức người đọc thứ hai cho là chép sai", "",
+                  *(f"- {e['id']}: `{e['latex']}` — {e['comment'] or 'không ghi chú'}" for e in doubtful), ""]
+    if low := issues.get("low_confidence"):
+        lines += ["## Giá trị khó đọc trong PDF, nên mở bài xem lại", "", *(f"- {s}" for s in low), ""]
+    if conflicts := issues.get("conflicts"):
         lines += ["## Hai lần đọc cho giá trị khác nhau", ""]
         lines += _table(["Ký hiệu", "Lần 1", "Lần 2"], [[c["symbol"], c["first"], c["second"]] for c in conflicts])
     if by_eye := [c for c in spec["criteria"] if c["read_from_figure"]]:
@@ -71,6 +81,14 @@ def _matlab_value(value) -> str:
         return repr(value)
     rows = value if isinstance(value[0], list) else [value]
     return "[" + "; ".join(" ".join(map(repr, r)) for r in rows) + "]"
+
+
+def run_spec(spec: dict) -> dict:
+    """Bản cho ge_run.m: giá trị là biểu thức MATLAB, vì jsondecode không phân biệt vectơ hàng với vectơ cột."""
+    return {**spec,
+            "parameters": [{**p, "value": _matlab_value(p["value"])} for p in spec["parameters"]],
+            "scenarios": [{**s, "overrides": {k: _matlab_value(v) for k, v in s["overrides"].items()}}
+                          for s in spec["scenarios"]]}
 
 
 def render_params(spec: dict) -> str:

@@ -13,10 +13,12 @@ def check_c2(report: dict) -> dict:
     errors += [f"Cổng vào chưa nối: {b}" for b in report["unconnected"]]
     errors += [f"Tham số {p} có trong đặc tả nhưng không khối nào dùng; có thể đã viết thẳng số vào khối"
                for p in report["unused_params"]]
-    errors += [f"Tham số {p} bị giá trị trong model workspace che mất" for p in report["shadowed_params"]]
+    errors += [f"Tham số {p} bị giá trị khác trong model workspace hoặc mask che mất" for p in report["shadowed_params"]]
     for s in report["scenarios"]:
         if s["timed_out"]:
             errors.append(f"Kịch bản {s['id']} chạy quá thời gian cho phép")
+        elif s["stopped_early"]:
+            errors.append(f"Kịch bản {s['id']} dừng trước stop_time, ví dụ do khối Stop Simulation")
         elif not s["ok"]:
             errors.append(f"Kịch bản {s['id']} lỗi: {s['error']}")
     warnings = [f"Số viết thẳng trong khối: {x}" for x in report["literals"]]
@@ -38,8 +40,9 @@ def _unknown_symbols(card: dict) -> list[str]:
 
 def make_check_request(card: dict) -> dict:
     """Việc cho người đọc thứ hai. Không chứa giá trị của người đọc thứ nhất."""
-    symbols = [{"symbol": p["symbol"], "page_hint": p["page"]} for p in card["parameters"]]
-    symbols += [{"symbol": s, "page_hint": None} for s in _unknown_symbols(card)]
+    symbols = [{"symbol": p["symbol"], "description": p.get("description", ""), "page_hint": p["page"]}
+               for p in card["parameters"]]
+    symbols += [{"symbol": s, "description": "", "page_hint": None} for s in _unknown_symbols(card)]
     return {"paper_id": card["paper_id"], "parameters": symbols,
             "equations": [{k: e[k] for k in ("id", "latex", "page")} for e in card["equations"]]}
 
@@ -89,16 +92,47 @@ def _duplicates(names: list[str]) -> list[str]:
     return sorted({n for n in names if names.count(n) > 1})
 
 
-def check_spec(spec: dict, open_issues: dict) -> list[str]:
+def _paper_source_error(p: dict, readings: dict[str, list[dict]]) -> str | None:
+    """Giá trị ghi nguồn là bài báo phải trùng với một lần đọc bài đó."""
+    pid, page = p["source"]["paper_id"], p["source"]["page"]
+    if pid not in readings:
+        return f"Tham số {p['symbol']}: chưa có thẻ đọc của bài {pid}"
+    found = [q for r in readings[pid] for q in r["parameters"] if q["symbol"] == p["symbol"] and q["value"] is not None]
+    if not found:
+        return (f"Tham số {p['symbol']}: không lần đọc nào thấy giá trị trong bài {pid}, "
+                "nên nguồn phải là assumption hoặc derived")
+    same = [q for q in found if _same_value(q["value"], p["value"]) and _unit(q["unit"]) == _unit(p["unit"])]
+    if not same:
+        return (f"Tham số {p['symbol']}: đặc tả ghi {_show(p)}, bài đọc được "
+                + " hoặc ".join(dict.fromkeys(map(_show, found))) + ". Đổi đơn vị hay tính lại thì nguồn là derived")
+    if page not in [q["page"] for q in same]:
+        return f"Tham số {p['symbol']}: đặc tả ghi trang {page}, giá trị nằm ở trang {same[0]['page']}"
+    return None
+
+
+def _is_matrix(value) -> bool:
+    if not isinstance(value, list):
+        return True
+    rows = value if isinstance(value[0], list) else [value]
+    return all(isinstance(r, list) and len(r) == len(rows[0]) and not any(isinstance(x, list) for x in r) for r in rows)
+
+
+def check_spec(spec: dict, open_issues: dict, readings: dict[str, list[dict]]) -> list[str]:
+    """readings: mã bài -> các lần đọc bài đó (card, và check với bài chính)."""
     errors = []
     params = {p["symbol"]: p for p in spec["parameters"]}
     names = [p["matlab_name"] for p in spec["parameters"]]
     scenarios = {s["id"]: s for s in spec["scenarios"]}
     targets = {t["id"] for t in spec["targets"]}
 
-    for symbol in open_issues["missing"]:
-        if symbol in params and params[symbol]["source"]["type"] == "paper":
-            errors.append(f"Tham số {symbol}: bài báo không nêu giá trị, nên nguồn phải là assumption hoặc derived")
+    unused = {u["symbol"] for u in spec.get("unused_symbols", [])}
+    errors += [f"Ký hiệu {s}: bài báo không nêu giá trị; phải có trong parameters (giả định) hoặc unused_symbols kèm lý do"
+               for s in open_issues["missing"] if s not in params and s not in unused]
+    for p in spec["parameters"]:
+        if p["source"]["type"] == "paper" and (problem := _paper_source_error(p, readings)):
+            errors.append(problem)
+        if not _is_matrix(p["value"]):
+            errors.append(f"Tham số {p['symbol']}: giá trị không phải ma trận, các hàng phải dài bằng nhau")
     for c in open_issues["conflicts"]:
         p = params.get(c["symbol"])
         if p and not p["alternatives"] and NOT_FOUND not in (c["first"], c["second"]):
@@ -113,6 +147,11 @@ def check_spec(spec: dict, open_issues: dict) -> list[str]:
     for s in spec["scenarios"]:
         if not _NAME.fullmatch(s["model"]) or s["model"] in _RESERVED:
             errors.append(f"Kịch bản {s['id']}: tên mô hình không hợp lệ: {s['model']}")
+        errors += [f"Kịch bản {s['id']}: tên tín hiệu không hợp lệ: {n}" for n in s["outputs"] if not _NAME.fullmatch(n)]
+        errors += [f"Kịch bản {s['id']}: tên tín hiệu trùng nhau (không phân biệt hoa thường): {n}"
+                   for n in _duplicates([n.lower() for n in s["outputs"]])]
+        errors += [f"Kịch bản {s['id']}: giá trị {n} trong overrides không phải ma trận"
+                   for n, v in s["overrides"].items() if not _is_matrix(v)]
         errors += [f"Kịch bản {s['id']}: overrides có {n} không nằm trong parameters"
                    for n in s["overrides"] if n not in names]
     for c in spec["criteria"]:

@@ -12,8 +12,8 @@ from helpers import make_run, write
 
 GOOD = {"matlab_release": "R2025a", "compile_ok": True, "errors": [], "unconnected": [],
         "unused_params": [], "shadowed_params": [], "literals": [],
-        "scenarios": [{"id": "ol", "ok": True, "error": "", "timed_out": False},
-                      {"id": "cl", "ok": True, "error": "", "timed_out": False}]}
+        "scenarios": [{"id": "ol", "ok": True, "error": "", "timed_out": False, "stopped_early": False},
+                      {"id": "cl", "ok": True, "error": "", "timed_out": False, "stopped_early": False}]}
 
 
 @pytest.fixture
@@ -87,12 +87,12 @@ def test_c2_fails(field):
 
 def test_c2_fails_on_compile_and_scenario():
     assert not check_c2({**GOOD, "compile_ok": False})["passed"]
-    bad = {**GOOD, "scenarios": [{"id": "ol", "ok": False, "error": "phân kỳ", "timed_out": False}]}
+    bad = {**GOOD, "scenarios": [{"id": "ol", "ok": False, "error": "phân kỳ", "timed_out": False, "stopped_early": False}]}
     assert "phân kỳ" in check_c2(bad)["errors"][0]
 
 
 def test_timeout_is_named():
-    bad = {**GOOD, "scenarios": [{"id": "ol", "ok": False, "error": "", "timed_out": True}]}
+    bad = {**GOOD, "scenarios": [{"id": "ol", "ok": False, "error": "", "timed_out": True, "stopped_early": False}]}
     assert "quá thời gian" in check_c2(bad)["errors"][0]
 
 
@@ -123,3 +123,41 @@ def test_attempts_do_not_overwrite(run_n5, fake_matlab):
     verify(run_n5)
     assert verify(run_n5)["attempt"] == 2
     assert (run_n5.run_dir / "results/1/verification.json").exists()
+
+
+def test_early_stop_fails_c2():
+    bad = {**GOOD, "scenarios": [{**GOOD["scenarios"][0], "stopped_early": True}]}
+    assert "dừng trước" in check_c2(bad)["errors"][0]
+
+
+@pytest.mark.parametrize("text", [
+    "License checkout failed. License Manager Error -4 Maximum number of users for Simscape reached.",
+    "[Simulink:Engine:LicenseCheckoutFailed] Unable to check out", "Simscape license is not available"])
+@pytest.mark.parametrize("where", ["compile", "sim"])
+def test_licence_refusal_is_infra_error(run_n5, fake_matlab, text, where):
+    if where == "compile":
+        fake_matlab.report = {**GOOD, "compile_ok": False, "errors": [text]}
+    else:
+        fake_matlab.report = {**GOOD, "scenarios": [{**GOOD["scenarios"][0], "ok": False, "error": text}]}
+    with pytest.raises(InfraError, match="license"):
+        verify(run_n5)
+
+
+def test_simulation_cache_is_not_part_of_the_model(run_n5):
+    before = matlab_runner.model_hashes(run_n5.run_dir / "model")
+    cache = run_n5.run_dir / "model" / "slprj" / "sim" / "varInfo.mat"
+    cache.parent.mkdir(parents=True)
+    cache.write_bytes(b"x")
+    assert matlab_runner.model_hashes(run_n5.run_dir / "model") == before
+
+
+def test_matlab_gets_the_same_matrix_text_as_params_m(run_n5, fake_matlab):
+    spec = sd.fresh(sd.SPEC)
+    spec["parameters"][0]["value"] = [[0], [1]]
+    spec["scenarios"][0]["overrides"] = {"K": [1, 2]}
+    write(run_n5, "spec.json", spec)
+    verify(run_n5)
+    sent = json.loads((run_n5.run_dir / "results/1/run_spec.json").read_text(encoding="utf-8"))
+    assert sent["parameters"][0]["value"] == "[0; 1]"
+    assert sent["scenarios"][0]["overrides"] == {"K": "[1 2]"}
+    assert "run_spec.json" in fake_matlab.args[2]

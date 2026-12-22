@@ -1,5 +1,8 @@
+import pytest
 from pypdf import PdfReader, PdfWriter
+from pypdf.errors import DependencyError
 
+from engine import pdf
 from engine.pdf import split
 
 
@@ -33,3 +36,14 @@ def test_old_parts_removed(tmp_path):
 def test_unreadable_pdf_is_not_fatal(tmp_path):
     (tmp_path / "paper.pdf").write_bytes(b"%PDF-1.4 hong")
     assert split(tmp_path / "paper.pdf") == []
+
+
+def test_long_pdf_that_cannot_be_split_is_reported(tmp_path, monkeypatch):
+    make(tmp_path / "paper.pdf", 12)
+
+    def refuse(*_):
+        raise DependencyError("cryptography is required")
+    monkeypatch.setattr(pdf.PdfWriter, "add_page", refuse)
+    with pytest.raises(pdf.SplitError, match="12 trang"):
+        split(tmp_path / "paper.pdf")
+    assert not list(tmp_path.glob("pages_*.pdf"))

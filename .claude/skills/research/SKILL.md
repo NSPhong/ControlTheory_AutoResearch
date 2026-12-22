@@ -46,11 +46,11 @@ Trình bày nội dung dưới đây, nêu các lệnh mà `status` liệt kê, 
 |---|---|
 | G1 | Bảng bài ứng viên: mã, tên, năm, lý do, có toàn văn không. Bài chính đề xuất và vì sao |
 | WAIT_PDF | Mã và liên kết của từng bài còn thiếu, tên file cần đặt vào `inbox/` |
-| G2 | Giả định và chỗ hai lần đọc lệch nhau **trước tiên**; rồi công thức, tham số kèm trang, tiêu chí đạt. Kèm liên kết tới `spec.md` |
+| G2 | Giả định, ký hiệu bỏ qua, công thức nghi chép sai, giá trị khó đọc và chỗ hai lần đọc lệch nhau **trước tiên**; rồi công thức, tham số kèm trang, tiêu chí đạt. Kèm liên kết tới `spec.md` |
 | G3 | Bảng sai số, tóm tắt `repairs.md`, nguyên nhân khả dĩ, và bạn khuyên chọn gì |
 | G4 | Vấn đề nghiêm trọng do bước đánh giá nêu **trước tiên**; rồi sai số cuối, cảnh báo, hạn chế |
 
-Nếu người dùng trả lời bằng câu thường thay vì lệnh, trả lời câu đó và nhắc lại lệnh. Không tự coi đó là duyệt.
+Lệnh duyệt phải là toàn bộ tin nhắn và nằm trên một dòng. Nếu người dùng trả lời bằng câu thường thay vì lệnh, trả lời câu đó và nhắc lại lệnh. Không tự coi đó là duyệt.
 
 ## Quy tắc
 

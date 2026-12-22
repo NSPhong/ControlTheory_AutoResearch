@@ -97,6 +97,13 @@ def record(run: RunState, cmd: Command) -> str:
     return f"Đã ghi quyết định của người dùng tại {cmd.gate}: {cmd.event}. Chạy `advance` để đi tiếp."
 
 
+def void(run: RunState) -> None:
+    """Bỏ mọi quyết định chưa dùng, để lần sau tới cùng điểm duyệt phải hỏi lại."""
+    log = _load(run)
+    if any(not e["used"] for e in log):
+        write_json(run.run_dir / "approvals.json", [{**e, "used": True} for e in log])
+
+
 def consume(run: RunState) -> Command | None:
     log = _load(run)
     pending = [e for e in log if not e["used"] and e["gate"] == run.state]

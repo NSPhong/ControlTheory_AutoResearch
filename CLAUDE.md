@@ -5,7 +5,7 @@
 ## Lệnh
 
 - `/research <chủ đề>`, `/research resume`, `/research status`
-- `uv run pytest`: test nhanh. `uv run pytest -m matlab`: test cần MATLAB, khoảng 90 giây.
+- `uv run pytest`: test nhanh. `uv run pytest -m matlab`: test cần MATLAB, khoảng 2 phút.
 - `uv run python -m engine.graph mermaid`: in graph. `stats`: thời gian và lượt sửa mỗi lần chạy.
 
 ## Ba quy tắc

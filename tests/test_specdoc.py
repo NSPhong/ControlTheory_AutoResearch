@@ -46,3 +46,19 @@ def test_params_vector():
     spec = sd.fresh(sd.SPEC)
     spec["parameters"][0]["value"] = [1, 2.5]
     assert "J = [1 2.5];" in render_params(spec)
+
+
+def test_doubts_from_c1_are_shown():
+    issues = {"missing": ["Tl"], "conflicts": [], "low_confidence": ["R"],
+              "bad_equations": [{"id": "e2", "latex": "x=1", "comment": "phải là x=2"}]}
+    spec = {**sd.SPEC, "unused_symbols": [{"symbol": "Tl", "reason": "không tải"}]}
+    md = render_md(spec, issues)
+    head = md[:md.index("## Tham số")]
+    assert "phải là x=2" in head and "không tải" in head and "khó đọc" in head.lower() and "- R" in head
+
+
+def test_curve_points_are_shown():
+    spec = sd.fresh(sd.SPEC)
+    spec["criteria"][0] = {"id": "c", "target": "t1", "type": "curve", "required": True, "read_from_figure": True,
+                           "scenario": "ol", "signal": "omega", "points": [[0, 0], [2.5, 0.0987]], "tolerance": 0.1}
+    assert "0.0987" in render_md(spec)

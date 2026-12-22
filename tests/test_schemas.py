@@ -81,3 +81,10 @@ def test_nan_is_not_a_number(tmp_path):
     spec["parameters"][0]["value"] = float("nan")
     with pytest.raises(SchemaError):
         validate("spec", save(tmp_path, spec))
+
+
+def test_tolerance_is_a_fraction(tmp_path):
+    spec = sd.fresh(sd.SPEC)
+    spec["criteria"][0]["tolerance"] = 5
+    with pytest.raises(SchemaError):
+        validate("spec", save(tmp_path, spec))

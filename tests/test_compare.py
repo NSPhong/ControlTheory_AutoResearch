@@ -25,24 +25,24 @@ def case(tmp_path):
     def scalar(expected, actual=1.0, corrupt=None, seed_values=(), required=True, **extra):
         if seed_values:
             for seed, v in enumerate(seed_values):
-                write_csv(tmp_path / "a" / f"signals_{seed}.csv", T, y=np.full_like(T, v))
+                write_csv(tmp_path / "a" / f"y.seed{seed}.csv", T, y=np.full_like(T, v))
         elif corrupt == "empty":
             (tmp_path / "a").mkdir(exist_ok=True)
-            (tmp_path / "a" / "signals.csv").write_text("time,y\n")
+            (tmp_path / "a" / "y.csv").write_text("time,y\n")
         elif corrupt == "missing_signal":
-            write_csv(tmp_path / "a" / "signals.csv", T, z=T)
+            write_csv(tmp_path / "a" / "y.csv", T, z=T)
         elif corrupt != "missing_file":
             y = np.full_like(T, actual)
             if corrupt in ("nan", "inf"):
                 y[50] = float(corrupt)
-            write_csv(tmp_path / "a" / "signals.csv", T, y=y)
+            write_csv(tmp_path / "a" / "y.csv", T, y=y)
         c = {"id": "c", "type": "scalar", "required": required, "read_from_figure": False,
              "scenario": "a", "signal": "y", "metric": "final", "expected": expected, "tolerance": 0.05, **extra}
         return SimpleNamespace(**run([c], range(len(seed_values)))["criteria"][0])
 
     def curve(points, sim_until=10, offset=0.0):
         t = np.linspace(0, sim_until, 101)
-        write_csv(tmp_path / "a" / "signals.csv", t, y=t / 10 + offset)
+        write_csv(tmp_path / "a" / "y.csv", t, y=t / 10 + offset)
         c = {"id": "c", "type": "curve", "required": True, "read_from_figure": True, "scenario": "a",
              "signal": "y", "points": points, "tolerance": 0.10}
         return SimpleNamespace(**run([c])["criteria"][0])
@@ -80,7 +80,7 @@ def test_curve_beyond_simulated_time_fails(case):
 @pytest.mark.parametrize("a,b,ok", [(1, 2, True), (2, 1, False), (1, 1, False)])
 def test_ordering(case, a, b, ok):
     for name, v in (("a", a), ("b", b)):
-        write_csv(case.dir / name / "signals.csv", T, y=np.full_like(T, v))
+        write_csv(case.dir / name / "y.csv", T, y=np.full_like(T, v))
     c = {"id": "c", "type": "ordering", "required": True, "read_from_figure": False, "metric": "final",
          "lower": {"scenario": "a", "signal": "y"}, "higher": {"scenario": "b", "signal": "y"}}
     assert case.run([c])["passed"] is ok
@@ -91,7 +91,7 @@ def test_no_required_criteria_is_not_a_pass(case):
 
 
 def test_optional_failure_does_not_block(case):
-    write_csv(case.dir / "a" / "signals.csv", T, y=np.ones_like(T))
+    write_csv(case.dir / "a" / "y.csv", T, y=np.ones_like(T))
     base = {"type": "scalar", "read_from_figure": False, "scenario": "a", "signal": "y",
             "metric": "final", "tolerance": 0.05}
     good = {**base, "id": "g", "required": True, "expected": 1}

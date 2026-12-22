@@ -29,6 +29,8 @@ EDGES: dict[tuple[str, str], str] = {
     ("G4", "stop"): "N8",
     ("N8", "done"): "DONE",
     **{(s, "spec_changed"): "G2" for s in ("N5", "G3", "N7", "G4", "N8")},
+    **{(s, "model_changed"): "N5" for s in ("N7", "G4", "N8")},
+    ("N8", "evaluation_changed"): "G4",
 }
 
 

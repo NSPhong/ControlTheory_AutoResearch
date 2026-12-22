@@ -25,6 +25,7 @@ Ngày 2026-12-22, Windows 11 build 26300, MATLAB R2025a, Claude Code 2.1.195.
 
 - Không cài Poppler. PDF dài được cắt thành các phần tối đa 10 trang bằng `pypdf`, mỗi phần đọc trọn file.
 
-## Chưa làm
+## Nối trong Claude Code
 
-- Người dùng chấp thuận hai máy chủ trong `.mcp.json` khi mở phiên Claude Code mới. Các phép thử ở trên gọi thẳng máy chủ, chưa qua Claude Code.
+- Hai máy chủ trong `.mcp.json`, ba agent và skill `/research` đã nạp được trong phiên Claude Code của ứng dụng desktop. `satk_initialize` gọi qua MCP báo PASS.
+- `.claude/settings.json` chặn hẳn công cụ `download_scihub`.

@@ -52,6 +52,7 @@ class RunState:
     pdfs: list[str] = field(default_factory=list)
     presented_spec: str | None = None
     approved_spec: str | None = None
+    approved_evaluation: str | None = None
     created: str = ""
     history: list[dict] = field(default_factory=list)
 
@@ -74,7 +75,9 @@ class RunState:
                 self.outcome = "not_reproduced"
             case ("G4", "stop"):
                 self.outcome = f"{self.outcome}_unapproved"
-        if target in ("N4", "G2"):
+            case ("N8", "evaluation_changed"):
+                self.outcome = self.outcome.removesuffix("_unapproved")
+        if target in ("N4", "G2", "N5"):
             self.outcome = None
         self.state = target
         self.history.append({"at": datetime.now().isoformat(timespec="seconds"),

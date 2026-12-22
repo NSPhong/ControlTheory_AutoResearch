@@ -96,3 +96,8 @@ def test_hook_silent_without_run(tmp_path, prompt):
 
 def test_hook_silent_on_ordinary_message(run_at_g2, tmp_path):
     assert run_hook("record_approval.py", {"prompt": "giải thích J"}, tmp_path).stdout == ""
+
+
+def test_hook_explains_multi_line_command(run_at_g2, tmp_path):
+    out = run_hook("record_approval.py", {"prompt": "TỪ CHỐI G2: sai đơn vị\nvà sai dấu"}, tmp_path)
+    assert "một dòng" in out.stdout and consume(run_at_g2) is None

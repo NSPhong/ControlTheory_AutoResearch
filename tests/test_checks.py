@@ -3,9 +3,15 @@ import json
 import pytest
 
 import sample_data as sd
-from engine.checks import check_c1, check_spec, make_check_request
+from engine import checks
+from engine.checks import check_c1, make_check_request
 
 NO_ISSUES = {"missing": [], "conflicts": []}
+READINGS = {"dcmotor": [sd.CARD, sd.CHECK]}
+
+
+def check_spec(spec, issues, readings=READINGS):
+    return checks.check_spec(spec, issues, readings)
 
 
 @pytest.fixture
@@ -96,6 +102,11 @@ def test_no_reference_result(card, check):
     assert check_c1(card, check, False)["event"] == "c1_no_reference"
 
 
+def test_request_keeps_description(card):
+    param(card, "K")["description"] = "hằng số mô-men"
+    assert "hằng số mô-men" in str(make_check_request(card))
+
+
 def test_request_hides_values(card):
     drop(card, "J")
     request = make_check_request(card)
@@ -109,7 +120,52 @@ def test_good_spec(spec):
 
 
 def test_missing_must_not_be_blamed_on_paper(spec):
-    assert any("J" in e for e in check_spec(spec, {"missing": ["J"], "conflicts": []}))
+    card, check = sd.fresh(sd.CARD), sd.fresh(sd.CHECK)
+    drop(card, "J")
+    drop(check, "J")
+    issues, readings = {"missing": ["J"], "conflicts": []}, {"dcmotor": [card, check]}
+    assert any("J" in e for e in check_spec(spec, issues, readings))
+    param(spec, "J")["source"] = {"type": "assumption", "reason": "x"}
+    assert check_spec(spec, issues, readings) == []
+
+
+def test_missing_symbol_cannot_be_dropped_silently(spec):
+    issues = {"missing": ["Tl"], "conflicts": []}
+    assert any("Tl" in e for e in check_spec(spec, issues))
+    spec["unused_symbols"] = [{"symbol": "Tl", "reason": "không tải"}]
+    assert check_spec(spec, issues) == []
+
+
+def test_value_found_only_by_second_reader_is_accepted(spec):
+    card = sd.fresh(sd.CARD)
+    drop(card, "J")
+    issues = {"missing": ["J"], "conflicts": [{"symbol": "J", "first": "không thấy", "second": "0.01 kg.m^2"}]}
+    assert check_spec(spec, issues, {"dcmotor": [card, sd.CHECK]}) == []
+
+
+@pytest.mark.parametrize("field,value", [("value", 0.02), ("unit", "g.m^2")])
+def test_paper_value_must_match_what_was_read(spec, field, value):
+    param(spec, "J")[field] = value
+    assert any("J" in e and "0.01" in e for e in check_spec(spec, NO_ISSUES))
+
+
+def test_paper_page_and_paper_must_exist(spec):
+    param(spec, "J")["source"]["page"] = 99
+    param(spec, "R")["source"]["paper_id"] = "khong_ton_tai"
+    errors = check_spec(spec, NO_ISSUES)
+    assert len(errors) == 2 and "99" in errors[0] and "khong_ton_tai" in errors[1]
+
+
+@pytest.mark.parametrize("value", [[1, [2, 3]], [[1, 2], [3]]])
+def test_ragged_matrix(spec, value):
+    param(spec, "J").update(value=value, source={"type": "assumption", "reason": "x"})
+    assert any("ma trận" in e for e in check_spec(spec, NO_ISSUES))
+
+
+@pytest.mark.parametrize("outputs", [["omega", "2x"], ["omega", "Omega"]])
+def test_signal_names_must_be_safe_file_names(spec, outputs):
+    spec["scenarios"][0]["outputs"] = outputs
+    assert len(check_spec(spec, NO_ISSUES)) == 1
 
 
 def test_conflict_needs_alternatives(spec):

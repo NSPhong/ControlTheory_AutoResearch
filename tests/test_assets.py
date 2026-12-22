@@ -79,3 +79,8 @@ def test_claude_md_is_short():
 def test_no_scihub_opt_in():
     text = (SKILL / "nodes" / "n1-search.md").read_text(encoding="utf-8")
     assert "use_scihub" in text and "use_scihub=true" not in text
+
+
+def test_scihub_tool_is_denied():
+    settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    assert "mcp__paper-search__download_scihub" in settings["permissions"]["deny"]

@@ -37,7 +37,7 @@ def finished(d):
     d.at("N8", verify=[{**PASS, "c3": {"passed": True, "criteria": [ROW]}}])
     t = np.linspace(0, 5, 50)
     for sc in ("ol", "cl"):
-        write_csv(d.run.run_dir / "results" / "1" / sc / "signals.csv", t, omega=t / 50)
+        write_csv(d.run.run_dir / "results" / "1" / sc / "omega.csv", t, omega=t / 50)
     return d.run
 
 
@@ -57,6 +57,12 @@ def test_figure_read_values_flagged(finished):
     assert any(c["read_from_figure"] for c in build(finished)["criteria"])
 
 
+def test_evaluation_edited_after_approval_goes_back_to_g4(finished):
+    from engine import graph
+    write(finished, "evaluation.json", sd.fresh({**sd.EVALUATION, "issues": []}))
+    assert graph.advance(finished).state == "G4"
+
+
 def test_figures_exist(finished):
     figures = build(finished)["figures"]
     assert {f["id"] for f in figures} == {"scenario_ol", "scenario_cl", "criterion_c1"}
@@ -67,7 +73,7 @@ def test_figures_exist(finished):
 def test_deliverables(finished):
     folder = finished.run_dir / "deliverables"
     build(finished)
-    assert {p.name for p in folder.iterdir()} >= {"dc_open.slx", "dc_closed.slx", "spec.json", "run_all.m", "ge_run.m"}
+    assert {p.name for p in folder.iterdir()} >= {"dc_open.slx", "dc_closed.slx", "spec.json", "run_spec.json", "run_all.m", "ge_run.m"}
     script = (folder / "run_all.m").read_text(encoding="utf-8")
     assert "mfilename" in script and ":" + "\\" not in script and str(finished.run_dir) not in script
     (finished.run_dir / "report" / "report.docx").write_bytes(b"x")

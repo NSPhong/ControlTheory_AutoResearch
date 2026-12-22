@@ -32,14 +32,15 @@ def load_signal(path: Path, signal: str) -> tuple[np.ndarray, np.ndarray]:
     return t, y
 
 
-def signal_files(spec: dict, results: Path, scenario: str) -> list[Path]:
+def signal_files(spec: dict, results: Path, scenario: str, signal: str) -> list[Path]:
+    """Mỗi tín hiệu một file, vì mỗi tín hiệu có thể có mốc thời gian riêng."""
     seeds = next(s for s in spec["scenarios"] if s["id"] == scenario)["seeds"]
-    names = [f"signals_{seed}.csv" for seed in seeds] or ["signals.csv"]
+    names = [f"{signal}.seed{seed}.csv" for seed in seeds] or [f"{signal}.csv"]
     return [Path(results) / scenario / name for name in names]
 
 
 def _measure(spec, results, scenario, signal, metric) -> float:
-    values = [compute(metric, *load_signal(p, signal)) for p in signal_files(spec, results, scenario)]
+    values = [compute(metric, *load_signal(p, signal)) for p in signal_files(spec, results, scenario, signal)]
     value = float(np.mean(values))
     if not np.isfinite(value):
         raise SignalProblem(f"không tính được chỉ số {metric}")
@@ -59,7 +60,7 @@ def _scalar(c, spec, results) -> dict:
 def _curve(c, spec, results) -> dict:
     ref_t, ref_y = np.array(c["points"], float).T
     runs = []
-    for path in signal_files(spec, results, c["scenario"]):
+    for path in signal_files(spec, results, c["scenario"], c["signal"]):
         t, y = load_signal(path, c["signal"])
         slack = 1e-6 * max(1.0, abs(t[-1]))
         if ref_t.min() < t[0] - slack or ref_t.max() > t[-1] + slack:

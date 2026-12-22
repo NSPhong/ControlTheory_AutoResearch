@@ -80,6 +80,7 @@ def _output(run: RunState) -> Path | None:
 def _move(run: RunState, event: str, note: str = "") -> None:
     """Đổi bước, và cất bản cũ để bước quay lại không vô tình dùng lại đầu ra trước."""
     run.apply(event, note)
+    approvals.void(run)
     old = _output(run)
     if old and old.exists():
         archive = run.run_dir / "archive"
@@ -101,9 +102,21 @@ def _open_issues(run: RunState) -> dict:
     return read_json(run.run_dir / "open_issues.json")
 
 
+def _readings(run: RunState) -> dict[str, list[dict]]:
+    readings = {}
+    for path in (run.run_dir / "papers").glob("*/card.json"):
+        try:
+            readings[path.parent.name] = [validate("card", path)]
+        except SchemaError:
+            continue
+    if run.main_paper in readings:
+        readings[run.main_paper].append(validate("check", _paper_dir(run) / "check.json"))
+    return readings
+
+
 def _checked_spec(run: RunState) -> dict:
     spec = validate("spec", run.run_dir / "spec.json")
-    if errors := check_spec(spec, _open_issues(run)):
+    if errors := check_spec(spec, _open_issues(run), _readings(run)):
         raise Blocked("spec.json chưa đạt:\n- " + "\n- ".join(errors))
     if spec["main_paper"] != run.main_paper:
         raise Blocked(f"spec.json ghi bài chính là {spec['main_paper']}, graph đang dùng {run.main_paper}")
@@ -121,6 +134,22 @@ def _present_spec(run: RunState) -> None:
     params.write_text(specdoc.render_params(spec), encoding="utf-8")
     run.presented_spec = digest
     run.save()
+
+
+def _drift(run: RunState) -> str | None:
+    """File đã duyệt hoặc đã kiểm chứng bị sửa sau đó thì quay về đúng bước phải làm lại."""
+    if message := _spec_changed(run):
+        return message
+    v = _last_verification(run)
+    if run.state in ("N7", "G4", "N8") and v and v["model_sha256"] != matlab_runner.model_hashes(run.run_dir / "model"):
+        _move(run, "model_changed", "mô hình khác bản đã kiểm chứng")
+        return "Mô hình đã đổi sau lần kiểm chứng cuối, nên graph quay về N5. Chạy advance để kiểm chứng lại."
+    if run.state == "N8" and run.approved_evaluation:
+        path = run.run_dir / "evaluation.json"
+        if not path.exists() or sha256(path) != run.approved_evaluation:
+            _move(run, "evaluation_changed", "evaluation.json khác bản đã duyệt")
+            return "evaluation.json khác bản người dùng đã duyệt, nên graph quay về G4."
+    return None
 
 
 def _spec_changed(run: RunState) -> str | None:
@@ -254,7 +283,12 @@ def _wait_pdf(run: RunState) -> str:
     if problems:
         raise Blocked("\n".join(problems) + ", hoặc người dùng gõ ĐỔI BÀI")
     for paper in (run.run_dir / "papers").glob("*/paper.pdf"):
-        pdf.split(paper)
+        try:
+            pdf.split(paper)
+        except pdf.SplitError as error:
+            if paper.parent.name == run.main_paper:
+                raise Blocked(f"{run.main_paper}: {error}") from None
+            notes.append(f"{paper.parent.name}: {error}")
     _move(run, "pdf_ready")
     return "\n".join(["Đã có PDF bài chính.", *(f"Bài phụ bỏ qua: {n}" for n in notes)])
 
@@ -281,7 +315,12 @@ def _n3(run: RunState) -> str:
     if check["paper_id"] != run.main_paper:
         raise Blocked(f"check.json ghi paper_id {check['paper_id']}, đáng lẽ là {run.main_paper}")
     result = check_c1(card, check, run.c1_reread_done)
-    write_json(run.run_dir / "open_issues.json", {k: result[k] for k in ("missing", "conflicts", "bad_equations")})
+    comments = {e["id"]: e["comment"] for e in check["equations"]}
+    write_json(run.run_dir / "open_issues.json", {
+        "missing": result["missing"], "conflicts": result["conflicts"],
+        "bad_equations": [{"id": e["id"], "latex": e["latex"], "comment": comments.get(e["id"], "")}
+                          for e in card["equations"] if e["id"] in result["bad_equations"]],
+        "low_confidence": [p["symbol"] for p in card["parameters"] if p["confidence"] == "low"]})
     parts = []
     if result["missing"]:
         parts.append("Ký hiệu chưa có giá trị: " + ", ".join(result["missing"]))
@@ -325,6 +364,9 @@ def _n5(run: RunState) -> str:
         raise Blocked("Chưa có trong model/: " + ", ".join(missing))
     last = _last_verification(run)
     if last and last["spec_sha256"] == run.approved_spec and last["model_sha256"] == matlab_runner.model_hashes(model_dir):
+        if last["passed"]:
+            _move(run, "verify_pass", "dùng lại kết quả cũ vì mô hình và đặc tả không đổi")
+            return "Mô hình và đặc tả không đổi so với lần kiểm chứng đã đạt, nên dùng lại kết quả đó.\n" + describe(last)
         raise Blocked("Mô hình chưa thay đổi so với lần kiểm chứng trước. Sửa và lưu file trước khi advance.")
     try:
         result = matlab_runner.verify(run)
@@ -354,6 +396,7 @@ def _n7(run: RunState) -> str:
 
 def _g4(run: RunState) -> str:
     decision = _take_decision(run)
+    run.approved_evaluation = sha256(run.run_dir / "evaluation.json")
     _move(run, decision.event, decision.arg)
     return {"approve": "Người dùng đã duyệt kết quả.", "reject": f"Người dùng yêu cầu: {decision.arg}",
             "stop": "Người dùng dừng; báo cáo phải ghi rõ kết quả chưa được duyệt."}[decision.event]
@@ -377,7 +420,7 @@ _STEPS = {"N0": _n0, "N1": _n1, "G1": _g1, "WAIT_PDF": _wait_pdf, "N2": _n2, "N3
 # ---------- lệnh ----------
 
 def advance(run: RunState) -> AdvanceResult:
-    if message := _spec_changed(run):
+    if message := _drift(run):
         return AdvanceResult(True, run.state, message)
     if run.state == "DONE":
         return AdvanceResult(False, "DONE", "Lần chạy này đã xong.")
@@ -424,7 +467,7 @@ def revise_spec(run: RunState, reason: str) -> AdvanceResult:
 
 
 def status(run: RunState) -> str:
-    changed = _spec_changed(run)
+    changed = _drift(run)
     lines = [changed] if changed else []
     lines += [f"Lần chạy: runs/{run.run_dir.name}", f"Chủ đề: {run.topic}", f"Bước: {run.state} - {WORK[run.state]}"]
     if run.main_paper:
@@ -504,6 +547,8 @@ def main(argv: list[str] | None = None) -> int:
             case "status":
                 print(status(run))
             case "report-data":
+                if message := _drift(run):
+                    raise Blocked(message)
                 if run.state != "N8":
                     raise Blocked(f"Chỉ tạo dữ liệu báo cáo ở N8; graph đang ở {run.state}")
                 from engine import report_data

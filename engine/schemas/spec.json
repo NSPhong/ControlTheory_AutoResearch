@@ -339,7 +339,9 @@
        },
        "tolerance": {
         "type": "number",
-        "exclusiveMinimum": 0
+        "exclusiveMinimum": 0,
+        "maximum": 1,
+        "description": "tỉ lệ: 5% ghi 0.05"
        },
        "abs_tolerance": {
         "type": "number",
@@ -401,7 +403,9 @@
        },
        "tolerance": {
         "type": "number",
-        "exclusiveMinimum": 0
+        "exclusiveMinimum": 0,
+        "maximum": 1,
+        "description": "tỉ lệ: 5% ghi 0.05"
        }
       },
       "required": [
@@ -500,6 +504,26 @@
     ]
    },
    "minItems": 1
+  },
+  "unused_symbols": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "symbol": {
+      "type": "string",
+      "minLength": 1
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "symbol",
+     "reason"
+    ]
+   }
   }
  },
  "required": [

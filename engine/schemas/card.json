@@ -96,6 +96,9 @@
        "high",
        "low"
       ]
+     },
+     "description": {
+      "type": "string"
      }
     },
     "required": [

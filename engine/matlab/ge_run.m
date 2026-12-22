@@ -1,6 +1,7 @@
 function ge_run(specPath, modelDir, outDir)
 %GE_RUN Chay mo phong chinh thuc theo spec.json va ghi ge_report.json.
-%   Tham so chi lay tu spec.json; khong doc params.m.
+%   specPath la run_spec.json do engine sinh: gia tri tham so la bieu thuc MATLAB.
+%   Khong doc params.m.
 
 spec = jsondecode(fileread(specPath));
 params = asList(spec.parameters);
@@ -11,7 +12,7 @@ Simulink.fileGenControl('set', 'CacheFolder', cache, 'CodeGenFolder', cache);
 cleanup = onCleanup(@() Simulink.fileGenControl('reset'));
 
 names = cellfun(@(p) p.matlab_name, params, 'UniformOutput', false);
-values = cellfun(@(p) rowIfVector(p.value), params, 'UniformOutput', false);
+values = cellfun(@(p) eval(p.value), params, 'UniformOutput', false);
 for i = 1:numel(names)
     assignin('base', names{i}, values{i});
 end
@@ -33,7 +34,9 @@ for i = 1:numel(models)
         report.unconnected = [report.unconnected, unconnectedInputs(mdl)];
         report.literals = [report.literals, literalValues(mdl)];
         found = Simulink.findVars(mdl);
-        used = [used, {found.Name}]; %#ok<AGROW>
+        kind = {found.SourceType};
+        used = [used, {found(strcmp(kind, 'base workspace')).Name}]; %#ok<AGROW>
+        report.shadowed_params = [report.shadowed_params, maskShadows(found(strcmp(kind, 'mask workspace')), names)];
     catch err
         report.compile_ok = false;
         report.errors{end+1} = sprintf('%s: %s', mdl, fullMessage(err));
@@ -45,21 +48,23 @@ end
 
 for i = 1:numel(scenarios)
     sc = scenarios{i};
-    entry = struct('id', sc.id, 'ok', false, 'error', '', 'timed_out', false);
+    entry = struct('id', sc.id, 'ok', false, 'error', '', 'timed_out', false, 'stopped_early', false);
     if ~report.compile_ok
         entry.error = 'mo hinh khong bien dich duoc';
     else
         seeds = sc.seeds(:)';
-        files = arrayfun(@(k) sprintf('signals_%d.csv', k), seeds, 'UniformOutput', false);
-        if isempty(seeds), seeds = 0; files = {'signals.csv'}; end
+        suffix = arrayfun(@(k) sprintf('.seed%d.csv', k), seeds, 'UniformOutput', false);
+        if isempty(seeds), seeds = 0; suffix = {'.csv'}; end
         folder = fullfile(outDir, sc.id);
         if ~isfolder(folder), mkdir(folder); end
         try
             for k = 1:numel(seeds)
-                entry.timed_out = runOnce(sc, names, values, seeds(k), fullfile(folder, files{k}));
-                if entry.timed_out, break; end
+                stop = runOnce(sc, names, values, seeds(k), folder, suffix{k});
+                entry.timed_out = strcmp(stop, 'Timeout');
+                entry.stopped_early = ~entry.timed_out && ~strcmp(stop, 'ReachedStopTime');
+                if entry.timed_out || entry.stopped_early, break; end
             end
-            entry.ok = ~entry.timed_out;
+            entry.ok = ~entry.timed_out && ~entry.stopped_early;
         catch err
             entry.error = fullMessage(err);
         end
@@ -72,44 +77,45 @@ fwrite(fid, jsonencode(report, 'PrettyPrint', true), 'char');
 fclose(fid);
 end
 
-function timedOut = runOnce(sc, names, values, seed, file)
+function stop = runOnce(sc, names, values, seed, folder, suffix)
 in = Simulink.SimulationInput(sc.model);
 for i = 1:numel(names)
     in = in.setVariable(names{i}, values{i});
 end
 over = fieldnames(sc.overrides);
 for i = 1:numel(over)
-    in = in.setVariable(over{i}, rowIfVector(sc.overrides.(over{i})));
+    in = in.setVariable(over{i}, eval(sc.overrides.(over{i})));
 end
 in = in.setVariable('ge_seed', seed);
 in = in.setModelParameter('StopTime', num2str(sc.stop_time, 17), 'TimeOut', sc.timeout_s, ...
     'SignalLogging', 'on', 'SignalLoggingName', 'logsout', 'ReturnWorkspaceOutputs', 'on');
 out = sim(in);
-timedOut = strcmp(out.SimulationMetadata.ExecutionInfo.StopEvent, 'Timeout');
-if timedOut, return; end
+stop = out.SimulationMetadata.ExecutionInfo.StopEvent;
+if strcmp(stop, 'Timeout'), return; end
 if ~isempty(out.ErrorMessage), error('ge:sim', '%s', out.ErrorMessage); end
 
 outputs = cellstr(sc.outputs);
-time = []; data = [];
 for i = 1:numel(outputs)
-    ts = findSignal(out, outputs{i});
-    y = double(squeeze(ts.Data)); y = y(:); t = ts.Time(:);
-    if numel(y) ~= numel(t)
-        error('ge:signal', 'Tin hieu %s khong phai vo huong', outputs{i});
-    end
-    [t, keep] = unique(t, 'last'); y = y(keep);
-    if isempty(time), time = t; end
-    if isscalar(t)
-        y = repmat(y, size(time));
-    elseif ~isequal(t, time)
-        y = interp1(t, y, time, 'linear', 'extrap');
-    end
-    data = [data, y]; %#ok<AGROW>
+    [t, y] = samples(findSignal(out, outputs{i}), outputs{i}, sc.stop_time);
+    fid = fopen(fullfile(folder, [outputs{i} suffix]), 'w', 'n', 'UTF-8');
+    fprintf(fid, 'time,%s\n', outputs{i});
+    fprintf(fid, '%.12g,%.12g\n', [t, y]');
+    fclose(fid);
 end
-fid = fopen(file, 'w', 'n', 'UTF-8');
-fprintf(fid, '%s\n', strjoin([{'time'}, asRow(outputs)], ','));
-fprintf(fid, [strjoin(repmat({'%.12g'}, 1, 1 + size(data, 2)), ',') '\n'], [time, data]');
-fclose(fid);
+end
+
+function [t, y] = samples(ts, name, stopTime)
+%SAMPLES Giu nguyen moc thoi gian cua tung tin hieu; tin hieu roi rac ghi thanh bac thang.
+y = double(squeeze(ts.Data)); y = y(:); t = ts.Time(:);
+if numel(y) ~= numel(t)
+    error('ge:signal', 'Tin hieu %s khong phai vo huong', name);
+end
+held = isscalar(t) || strcmp(ts.DataInfo.Interpolation.Name, 'zoh');
+if held
+    n = numel(t);
+    t = [repelem(t, [1; 2 * ones(n - 1, 1)]); stopTime];
+    y = [repelem(y, [2 * ones(n - 1, 1); 1]); y(end)];
+end
 end
 
 function ts = findSignal(out, name)
@@ -127,9 +133,27 @@ end
 error('ge:signal', 'Khong tim thay tin hieu duoc ghi ten "%s"', name);
 end
 
+function list = maskShadows(vars, names)
+%MASKSHADOWS Tham so mask trung ten voi dac ta nhung khong nhan dung bien do.
+list = {};
+for i = 1:numel(vars)
+    if ~ismember(vars(i).Name, names), continue; end
+    block = vars(i).Source;
+    try
+        if ~strcmp(get_param(block, 'LinkStatus'), 'none'), continue; end
+        text = strtrim(get_param(block, vars(i).Name));
+    catch
+        text = '';
+    end
+    if ~strcmp(text, vars(i).Name)
+        list{end+1} = sprintf('%s (mask cua %s)', vars(i).Name, strrep(block, newline, ' ')); %#ok<AGROW>
+    end
+end
+end
+
 function list = unconnectedInputs(mdl)
 list = {};
-blocks = find_system(mdl, 'LookUnderMasks', 'none', 'FollowLinks', 'off', 'Type', 'Block');
+blocks = find_system(mdl, 'LookUnderMasks', 'all', 'FollowLinks', 'off', 'MatchFilter', @Simulink.match.activeVariants, 'Type', 'Block');
 for i = 1:numel(blocks)
     links = get_param(blocks{i}, 'PortConnectivity');
     if any(arrayfun(@(p) isequal(p.SrcBlock, -1), links))
@@ -142,11 +166,11 @@ function list = literalValues(mdl)
 list = {};
 watch = {'Gain', {'Gain'}; 'Constant', {'Value'}; 'TransferFcn', {'Numerator', 'Denominator'}};
 for w = 1:size(watch, 1)
-    blocks = find_system(mdl, 'LookUnderMasks', 'none', 'BlockType', watch{w, 1});
+    blocks = find_system(mdl, 'LookUnderMasks', 'all', 'FollowLinks', 'off', 'MatchFilter', @Simulink.match.activeVariants, 'BlockType', watch{w, 1});
     list = [list, scan(blocks, watch{w, 2})]; %#ok<AGROW>
 end
-pids = [find_system(mdl, 'LookUnderMasks', 'none', 'MaskType', 'PID 1dof'); ...
-        find_system(mdl, 'LookUnderMasks', 'none', 'MaskType', 'PID 2dof')];
+pids = [find_system(mdl, 'LookUnderMasks', 'all', 'FollowLinks', 'off', 'MatchFilter', @Simulink.match.activeVariants, 'MaskType', 'PID 1dof'); ...
+        find_system(mdl, 'LookUnderMasks', 'all', 'FollowLinks', 'off', 'MatchFilter', @Simulink.match.activeVariants, 'MaskType', 'PID 2dof')];
 list = [list, scan(pids, {'P', 'I', 'D'})];
 end
 
@@ -164,7 +188,7 @@ end
 end
 
 function text = fullMessage(err)
-text = err.message;
+text = sprintf('[%s] %s', err.identifier, err.message);
 for i = 1:numel(err.cause)
     text = [text ' | ' fullMessage(err.cause{i})]; %#ok<AGROW>
 end
@@ -178,8 +202,4 @@ end
 
 function c = asRow(x)
 c = reshape(x, 1, []);
-end
-
-function v = rowIfVector(v)
-if iscolumn(v), v = v.'; end
 end
