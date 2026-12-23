@@ -1,0 +1,4 @@
+{
+  "parameters": {"J": [0.01, "kg.m^2"], "b": [0.1, "N.m.s"], "K": [0.01, "N.m/A"], "R": [1, "ohm"], "L": [0.5, "H"], "Kp": [100, "V.s/rad"], "Ki": [200, "V/rad"]},
+  "results": {"open_final": 0.0999001, "open_settling": 2.065, "closed_final": 1.0, "closed_overshoot": 30.49, "closed_settling": 0.774}
+}

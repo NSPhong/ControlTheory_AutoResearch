@@ -1,0 +1,28 @@
+{
+  "name": "signal_ai",
+  "title": "Tín hiệu, AI",
+  "validated": false,
+  "required_licenses": [
+    "Simulink",
+    "Signal_Toolbox"
+  ],
+  "skill_groups": [
+    "model-based-design-core",
+    "simulink-simulation",
+    "signal-processing",
+    "ai-and-statistics"
+  ],
+  "model_forms": [
+    "algorithm"
+  ],
+  "recommended_metrics": [
+    "mean",
+    "rms",
+    "steady_mean"
+  ],
+  "notes": [
+    "Cố định hạt giống ngẫu nhiên; so giá trị trung bình qua nhiều lần chạy, nên có ít nhất 5 seeds.",
+    "Kết quả huấn luyện phụ thuộc phiên bản thư viện; ghi thành hạn chế.",
+    "Dữ liệu của bài không công khai thì báo người dùng trước G2."
+  ]
+}

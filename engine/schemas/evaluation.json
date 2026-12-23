@@ -1,0 +1,51 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "evaluation",
+ "type": "object",
+ "properties": {
+  "summary": {
+   "type": "string",
+   "minLength": 1
+  },
+  "issues": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "severity": {
+      "enum": [
+       "critical",
+       "major",
+       "minor"
+      ]
+     },
+     "description": {
+      "type": "string",
+      "minLength": 1
+     },
+     "evidence": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "severity",
+     "description",
+     "evidence"
+    ]
+   }
+  },
+  "limitations": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ },
+ "required": [
+  "summary",
+  "issues",
+  "limitations"
+ ]
+}

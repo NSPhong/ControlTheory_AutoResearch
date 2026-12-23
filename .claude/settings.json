@@ -1,0 +1,49 @@
+{
+  "enabledPlugins": {
+    "model-based-design-core@matlab-agentic-toolkits": true,
+    "simulink-simulation@matlab-agentic-toolkits": true,
+    "control-systems@matlab-agentic-toolkits": true
+  },
+  "extraKnownMarketplaces": {
+    "matlab-agentic-toolkits": {
+      "source": {
+        "source": "directory",
+        "path": "C:\\Users\\VoCuc_TechTeam\\.matlab\\agentic-toolkits"
+      }
+    }
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/record_approval.py"
+            ]
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__matlab__.*|Bash|PowerShell|Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.py"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "mcp__paper-search__download_scihub"
+    ]
+  }
+}

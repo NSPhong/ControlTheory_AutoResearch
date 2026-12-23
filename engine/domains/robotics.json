@@ -1,0 +1,29 @@
+{
+  "name": "robotics",
+  "title": "Robot, xe, UAV",
+  "validated": false,
+  "required_licenses": [
+    "Simulink",
+    "Robotics_System_Toolbox"
+  ],
+  "skill_groups": [
+    "model-based-design-core",
+    "simulink-simulation",
+    "robotics-and-autonomous-systems"
+  ],
+  "model_forms": [
+    "equations",
+    "network",
+    "algorithm"
+  ],
+  "recommended_metrics": [
+    "rms",
+    "max",
+    "steady_mean"
+  ],
+  "notes": [
+    "So sai số bám quỹ đạo: xuất tín hiệu sai số rồi dùng rms hoặc max.",
+    "Ghi rõ hệ tọa độ, thứ tự góc quay và đơn vị góc.",
+    "Ghi quỹ đạo đặt và điều kiện đầu thành tham số."
+  ]
+}

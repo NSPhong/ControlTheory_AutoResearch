@@ -1,0 +1,237 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "card",
+ "type": "object",
+ "properties": {
+  "paper_id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+  },
+  "equations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+     },
+     "latex": {
+      "type": "string",
+      "minLength": 1
+     },
+     "symbols": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "meaning": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "required": [
+     "id",
+     "latex",
+     "symbols",
+     "meaning",
+     "page"
+    ]
+   }
+  },
+  "variables": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "parameters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "symbol": {
+      "type": "string",
+      "minLength": 1
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          }
+         ]
+        },
+        "minItems": 1
+       }
+      ]
+     },
+     "unit": {
+      "type": "string"
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "confidence": {
+      "enum": [
+       "high",
+       "low"
+      ]
+     },
+     "description": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "symbol",
+     "value",
+     "unit",
+     "page",
+     "confidence"
+    ]
+   }
+  },
+  "conditions": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "reference_results": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+     },
+     "kind": {
+      "enum": [
+       "scalar",
+       "curve",
+       "ordering"
+      ]
+     },
+     "description": {
+      "type": "string",
+      "minLength": 1
+     },
+     "page": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "figure": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "value": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "array",
+          "items": {
+           "anyOf": [
+            {
+             "type": "number"
+            },
+            {
+             "type": "array",
+             "items": {
+              "type": "number"
+             }
+            }
+           ]
+          },
+          "minItems": 1
+         }
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "points": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "minItems": 2
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "read_from_figure": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "description",
+     "page",
+     "figure",
+     "value",
+     "points",
+     "read_from_figure"
+    ]
+   }
+  },
+  "not_stated": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ },
+ "required": [
+  "paper_id",
+  "equations",
+  "variables",
+  "parameters",
+  "conditions",
+  "reference_results",
+  "not_stated"
+ ]
+}

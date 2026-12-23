@@ -1,0 +1,74 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "candidates",
+ "type": "object",
+ "properties": {
+  "main": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+  },
+  "papers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1
+     },
+     "authors": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "year": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "doi_or_url": {
+      "type": "string",
+      "minLength": 1
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     },
+     "fulltext": {
+      "type": "boolean"
+     },
+     "read": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "authors",
+     "year",
+     "doi_or_url",
+     "reason",
+     "fulltext",
+     "read"
+    ]
+   },
+   "minItems": 1,
+   "maxItems": 10
+  }
+ },
+ "required": [
+  "main",
+  "papers"
+ ]
+}

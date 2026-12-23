@@ -1,0 +1,30 @@
+{
+  "name": "power",
+  "title": "Điện tử công suất",
+  "validated": false,
+  "required_licenses": [
+    "Simulink",
+    "Simscape",
+    "Power_System_Blocks"
+  ],
+  "skill_groups": [
+    "model-based-design-core",
+    "simulink-simulation",
+    "physical-modeling"
+  ],
+  "model_forms": [
+    "network",
+    "algorithm"
+  ],
+  "recommended_metrics": [
+    "steady_mean",
+    "rms",
+    "ripple_pp",
+    "thd_pct"
+  ],
+  "notes": [
+    "Không so từng điểm sóng đóng cắt; so giá trị trung bình, hiệu dụng, độ gợn, THD.",
+    "Bước tính tối đa nên nhỏ hơn 1/50 chu kỳ đóng cắt.",
+    "thd_pct lấy vạch phổ lớn nhất làm cơ bản và tính tới hài bậc 50; kiểm tra bài báo có dùng cùng định nghĩa không."
+  ]
+}

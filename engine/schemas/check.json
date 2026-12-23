@@ -1,0 +1,102 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "check",
+ "type": "object",
+ "properties": {
+  "paper_id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+  },
+  "parameters": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "symbol": {
+      "type": "string",
+      "minLength": 1
+     },
+     "value": {
+      "anyOf": [
+       {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "array",
+          "items": {
+           "anyOf": [
+            {
+             "type": "number"
+            },
+            {
+             "type": "array",
+             "items": {
+              "type": "number"
+             }
+            }
+           ]
+          },
+          "minItems": 1
+         }
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "unit": {
+      "type": "string"
+     },
+     "page": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "symbol",
+     "value",
+     "unit",
+     "page"
+    ]
+   }
+  },
+  "equations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+     },
+     "latex_correct": {
+      "type": "boolean"
+     },
+     "comment": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "latex_correct",
+     "comment"
+    ]
+   }
+  }
+ },
+ "required": [
+  "paper_id",
+  "parameters",
+  "equations"
+ ]
+}

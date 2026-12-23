@@ -1,0 +1,23 @@
+[project]
+name = "graph-engineer"
+version = "0.1.0"
+description = "Graph điều phối nghiên cứu MATLAB/Simulink trong Claude Code"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy",
+    "jsonschema",
+    "matplotlib",
+    "pypdf>=7.4.2",
+]
+
+[dependency-groups]
+dev = ["pytest", "reportlab"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not matlab'"
+pythonpath = ["."]
+markers = ["matlab: cần MATLAB thật, chạy chậm"]
